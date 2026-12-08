@@ -1,5 +1,5 @@
 const SUPABASE_URL="https://oflnivsghqzbfmbpbtxq.supabase.co";
-const SUPABASE_ANON_KEY="COLE_A_CHAVE_ANON_PUBLICA_DO_SUPABASE";
+const SUPABASE_ANON_KEY="sb_publishable_TJdeMRIQbmyIJTg8jKydzw_8PfEksJQ";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=s=>document.querySelector(s), money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let clients=[],purchases=[],payments=[],legacy=[],companies=[],consumptions=[];
