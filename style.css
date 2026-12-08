@@ -78,3 +78,96 @@ body{background:radial-gradient(ellipse at 95% 0%,#fff3e6 0,transparent 32%),#f8
 .login-card input{width:100%}.login-card .full{width:100%;margin-top:8px}
 .login-card a{color:#b94e29}
 @media(max-width:700px){.main{padding:18px 13px}.topbar h1,.topbar h2{font-size:24px}.stat{border-radius:16px;padding:14px}.panel{padding:14px;border-radius:17px}.clients-page-intro{padding:20px}}
+
+
+/* Organização e usabilidade — atualização visual */
+:root{--ink:#34251e;--muted:#806f63;--green:#c65b2e;--green2:#fff0df;--bg:#f8f5f0;--line:#eadfd4;--shadow:0 12px 32px rgba(74,42,24,.07)}
+body{font-size:14px;line-height:1.5}
+.main{max-width:1600px;padding:34px clamp(20px,3vw,48px) 60px}
+.topbar{align-items:flex-start;gap:20px;margin-bottom:30px}
+.topbar h1{font:800 clamp(25px,2.2vw,32px) Manrope;margin:0;color:#34251e}
+.topbar-description{margin:6px 0 0;color:#8a786b;font-size:13px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sync{font-size:11px;color:#8d6a50;background:#fff0df;border:1px solid #f0dfcd;padding:9px 12px;border-radius:30px;white-space:nowrap}
+.primary{background:linear-gradient(120deg,#b84d29,#df7938);box-shadow:0 5px 14px #b84d2925}
+.primary:hover{background:linear-gradient(120deg,#a94323,#ca672f);transform:translateY(-1px)}
+.secondary{background:#fff0df;color:#984523;border:1px solid #f0dfcd}
+.secondary:hover{background:#ffe6ce}
+.nav{padding:13px 14px;border-radius:11px;font-size:13px}
+.nav.active{background:linear-gradient(100deg,#a94b2b,#c86635);box-shadow:0 7px 18px #32170d25}
+.side-note{background:#ffffff12;border:1px solid #ffffff12}
+.stats{gap:16px;margin:0 0 20px}
+.stat,.panel{border:1px solid #eee3d9;border-radius:17px;box-shadow:0 8px 24px rgba(74,42,24,.045)}
+.stat{padding:21px;min-height:145px}
+.stat-icon{background:#fff0df;color:#b84d29}
+.stat .label{color:#8a786b}
+.stat .value{font-size:clamp(20px,2vw,27px);letter-spacing:-.7px;color:#34251e}
+.stat .hint{color:#9a887b}
+.grid-main{grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:18px}
+.panel{padding:22px}
+.panel-head{align-items:flex-start}
+.panel-head h2{font:800 16px Manrope;margin:0;color:#34251e}
+.panel-head .sub,.panel-head p{font-size:12px;color:#928074;margin:5px 0 0}
+.client-card{border-color:#f0e6dd}
+.client-card:hover{border-color:#e4a47d;background:#fffaf5}
+.avatar{background:#ffead8;color:#a94b2b}
+.badge.open{background:#fff0df;color:#a34a25}
+.badge.paid,.status-paid{background:#f4eee6;color:#6d604f}
+.clients-page-intro,.page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:0 0 20px}
+.clients-page-intro h2,.page-intro h2{font:800 23px Manrope;margin:4px 0;color:#34251e}
+.clients-page-intro p,.page-intro p{margin:0;color:#8a786b;font-size:13px;max-width:650px}
+.search-row,.filter-bar{margin:0 0 16px}
+.filter-bar{align-items:center}
+.filter-bar .search{max-width:330px}
+.filter-label{display:flex;align-items:center;gap:8px;color:#806f63;font-size:12px;font-weight:700}
+.filter-label input{padding:10px 12px}
+.table-panel th{background:#fffaf5;color:#9a8779}
+.table-panel td{border-bottom-color:#f2eae2}
+tbody tr:hover{background:#fffaf5}
+.profile-stat{background:#fff8f1;border-color:#f1e4d8}
+.year-group>summary{background:#fff0df;color:#75432c}
+.month-group>summary:before,.year-group>summary:before{color:#c65b2e}
+.payment-icon{background:#fff0df;color:#a94b2b}
+.purchase-icon{background:#f5e9dc;color:#84573b}
+.modal{background:rgba(45,27,18,.58);backdrop-filter:blur(4px)}
+.modal-card{border:1px solid #f0e4da;box-shadow:0 24px 80px rgba(47,25,14,.24)}
+input:focus,select:focus,textarea:focus,.search:focus{border-color:#d78a5d;box-shadow:0 0 0 3px #d78a5d22}
+.toast{background:#48271b}
+.empty{padding:30px 16px;color:#9a887b}
+#historyPage .table-panel{margin-top:4px}
+#historyPage table{min-width:760px}
+#companiesList .toolbar{margin-bottom:18px}
+#companiesList .list-row{padding:16px 4px}
+#companiesList [data-company]{background:#fff0df;color:#984523;border:1px solid #f0dfcd;border-radius:9px;padding:8px 12px;font-weight:700}
+@media(max-width:1100px){.grid-main{grid-template-columns:1fr}.main{padding:25px 22px 50px}}
+@media(max-width:700px){
+ .app{display:block;padding-bottom:78px}
+ .sidebar{inset:auto 0 0;width:100%;height:72px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:block;box-shadow:0 -8px 28px #48271b20;z-index:15}
+ .sidebar .brand,.sidebar .side-bottom{display:none}
+ .sidebar nav{height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;align-items:center}
+ .nav{min-width:0;height:54px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;text-align:center;white-space:nowrap;border-radius:10px}
+ .nav span{display:block!important;width:auto;font-size:19px;line-height:1}
+ .main{margin:0;width:100%;padding:20px 14px 24px}
+ .topbar{display:block;margin-bottom:20px}
+ .top-actions{margin-top:14px;display:grid;grid-template-columns:1fr 1fr}
+ .top-actions .sync{grid-column:1/-1;text-align:center}
+ .top-actions button{width:100%;padding:10px 8px;font-size:12px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{min-height:124px;padding:14px}
+ .stat .value{font-size:18px;overflow-wrap:anywhere}
+ .stat .hint{font-size:10px}
+ .panel{padding:16px}
+ .grid-main{grid-template-columns:1fr}
+ .clients-page-intro,.page-intro{align-items:flex-start;flex-direction:column}
+ .filter-bar{display:grid;grid-template-columns:1fr 1fr}
+ .filter-bar .search{grid-column:1/-1;max-width:none}
+ .filter-label{display:flex;justify-content:space-between}
+ .filter-label input{width:130px;min-width:0}
+ .filter-bar button{width:100%}
+ .client-card{padding:10px}
+ .client-bal b{font-size:12px}
+ .client-info small{font-size:10px}
+ .modal{padding:10px}
+ .modal-card{max-height:94vh;padding:24px 16px}
+}
+@media(min-width:701px) and (max-width:900px){.sidebar{width:210px}.main{margin-left:210px;width:calc(100% - 210px)}.stats{grid-template-columns:repeat(2,1fr)}.topbar{flex-direction:column}.top-actions{width:100%}}
