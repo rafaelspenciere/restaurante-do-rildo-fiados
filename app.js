@@ -69,4 +69,31 @@ $('#clientsTable').addEventListener('click',e=>{const b=e.target.closest('[data-
 // Agrupamento mensal com abertura dos lançamentos do mês
 renderHistory=function(){const q=($('#historySearch')?.value||'').toLowerCase();const month=$('#historyMonth')?.value||'';if(month){const arr=purchases.filter(p=>(p.client_name||'').toLowerCase().includes(q)&&String(p.purchased_at||'').startsWith(month));$('#historyTable').innerHTML=arr.map(p=>'<tr><td>'+new Date(p.purchased_at||p.created_at).toLocaleDateString('pt-BR')+'</td><td>'+esc(p.client_name)+'</td><td>'+esc(p.description||p.location||'Compra')+'</td><td>'+money(p.amount)+'</td><td>'+money(p.paid_accumulated)+'</td><td>'+money(Math.max(0,Number(p.amount)-Number(p.paid_accumulated)))+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">Nenhum registro.</td></tr>';return}const groups={};purchases.filter(p=>(p.client_name||'').toLowerCase().includes(q)).forEach(p=>{const d=new Date(p.purchased_at||p.created_at);const k=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});(groups[k]||(groups[k]=[])).push(p)});const keys=Object.keys(groups).sort((a,b)=>new Date(groups[b][0].purchased_at||groups[b][0].created_at)-new Date(groups[a][0].purchased_at||groups[a][0].created_at));$('#historyTable').innerHTML=keys.map((k,i)=>'<tr><td colspan="6"><button class="secondary" data-openmonth="'+i+'">'+esc(k)+' · '+groups[k].length+' registros · '+money(groups[k].reduce((s,p)=>s+Number(p.amount||0),0))+' ▼</button></td></tr><tr id="monthRows'+i+'" class="hidden"><td colspan="6"><table><tbody>'+groups[k].map(p=>'<tr><td>'+new Date(p.purchased_at||p.created_at).toLocaleDateString('pt-BR')+'</td><td>'+esc(p.client_name)+'</td><td>'+esc(p.description||p.location||'Compra')+'</td><td>'+money(p.amount)+'</td><td>'+money(p.paid_accumulated)+'</td><td>'+money(Math.max(0,Number(p.amount)-Number(p.paid_accumulated)))+'</td></tr>').join('')+'</tbody></table></td></tr>').join('')||'<tr><td colspan="6" class="empty">Nenhuma compra registrada.</td></tr>'};
 $('#historyTable').addEventListener('click',e=>{const b=e.target.closest('[data-openmonth]');if(b)$('#monthRows'+b.dataset.openmonth).classList.toggle('hidden')});
+
+async function chargeForm(c){
+  if(!c.email){toast('Cadastre o e-mail do cliente antes de cobrar.');return}
+  const balance=openBalance(c.id);
+  if(balance<=0){toast('Este cliente não possui saldo em aberto.');return}
+  $('#modalContent').innerHTML='<p class="eyebrow">COBRANÇA DIGITAL</p><h3>Enviar cobrança · '+esc(c.name)+'</h3><form id="chargeForm"><label>E-mail do cliente<input value="'+esc(c.email)+'" disabled></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="'+balance.toFixed(2)+'" step="0.01" value="'+balance.toFixed(2)+'" required></label><label>Descrição<input name="description" value="Pagamento de fiado - '+esc(c.name)+'" required></label><p class="muted">O link será criado no Mercado Pago e enviado para o e-mail cadastrado.</p><div class="modal-actions"><button type="button" class="secondary" id="cancelCharge">Cancelar</button><button class="primary">Criar e enviar link</button></div></form>';
+  $('#cancelCharge').onclick=()=>clientProfileFull(c.id);
+  $('#chargeForm').onsubmit=async e=>{
+    e.preventDefault();
+    const button=e.target.querySelector('button.primary');button.disabled=true;button.textContent='Gerando cobrança...';
+    try{
+      const values=Object.fromEntries(new FormData(e.target));
+      const {data:{session}}=await sb.auth.getSession();
+      if(!session){toast('Sua sessão expirou. Entre novamente.');return}
+      const response=await fetch(SUPABASE_URL+'/functions/v1/create-payment',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},
+        body:JSON.stringify({client_id:c.id,amount:Number(values.amount),description:values.description})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){toast(result.error||'Falha ao criar cobrança.');return}
+      closeModal();toast('Cobrança criada e enviada para '+c.email);await loadAll();
+    }catch(err){toast('Erro ao criar cobrança: '+(err.message||'tente novamente'))}
+    finally{button.disabled=false;button.textContent='Criar e enviar link'}
+  };
+}
+
 boot();
