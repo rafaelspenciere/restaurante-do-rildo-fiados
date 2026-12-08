@@ -171,3 +171,17 @@ input:focus,select:focus,textarea:focus,.search:focus{border-color:#d78a5d;box-s
  .modal-card{max-height:94vh;padding:24px 16px}
 }
 @media(min-width:701px) and (max-width:900px){.sidebar{width:210px}.main{margin-left:210px;width:calc(100% - 210px)}.stats{grid-template-columns:repeat(2,1fr)}.topbar{flex-direction:column}.top-actions{width:100%}}
+
+
+/* Fichas individuais das pessoas vinculadas às empresas */
+.company-people-list{display:grid;gap:9px;margin-top:14px}
+.company-person-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:13px 15px;border:1px solid #eadbce;border-radius:14px;background:#fffdfb;color:#34251e;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.company-person-row:hover{background:#fff0df;border-color:#dfb58f;transform:translateY(-1px)}
+.company-person-row .avatar{flex:0 0 42px}
+.company-person-info{display:grid;gap:4px;flex:1;min-width:0}
+.company-person-info b{font-weight:800}
+.company-person-info small{color:#8a7568;font-size:12px}
+.company-person-row>strong{white-space:nowrap;color:#6d321e}
+.company-person-row .person-open{font-size:12px;font-weight:700;color:#b84d29;white-space:nowrap}
+.company-person-history{display:grid;gap:8px;margin-top:12px}
+@media(max-width:600px){.company-person-row{gap:9px;padding:11px}.company-person-row .person-open{font-size:11px}.company-person-row>strong{font-size:13px}}
