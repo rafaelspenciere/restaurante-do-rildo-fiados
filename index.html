@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#6d321e"><title>🍔 Conta da Lanchonete — Controle</title>
+<meta name="theme-color" content="#6d321e"><meta name="description" content="Controle de clientes, consumos, dívidas e pagamentos do Restaurante do Rildo."><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="apple-touch-icon" href="favicon.svg?v=1"><title>Conta da Lanchonete | Restaurante do Rildo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261208-6">
@@ -24,7 +24,7 @@
  <div class="side-bottom"><div class="side-note"><strong>Feito para a rotina 🍟</strong><p>Consumo do mês, contas antigas e pagamentos em um painel simples.</p></div><span class="tiny" id="adminLabel">Administrador</span><button id="logoutBtn" class="logout">Sair ↗</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">PAINEL · LANCHONETE & RESTAURANTE</div><h1 id="pageTitle">Visão geral</h1></div><div class="top-actions"><span class="sync" id="todayLabel">● Ambiente seguro</span><button class="secondary" id="refreshBtn" type="button">↻ Atualizar</button><button class="primary" id="quickPurchase" type="button">＋ Novo consumo</button></div></header>
+ <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">PAINEL DO RESTAURANTE</div><h1 id="pageTitle">Visão geral</h1><p class="topbar-description" id="pageDescription">Acompanhe os valores, clientes e movimentações em um só lugar.</p></div><div class="top-actions"><span class="sync" id="todayLabel">Ambiente seguro</span><button class="secondary" id="refreshBtn" type="button">↻ Atualizar dados</button><button class="primary" id="quickPurchase" type="button">＋ Registrar consumo</button></div></header>
  <section id="overviewPage" class="page">
   <div class="stats">
    <article class="stat"><div class="stat-icon">↗</div><div class="label">Total em aberto</div><div class="value" id="openTotal">R$ 0,00</div><div class="hint">Consumo atual + dívidas antigas</div></article>
@@ -33,21 +33,21 @@
    <article class="stat"><div class="stat-icon">☷</div><div class="label">Compras registradas</div><div class="value" id="purchaseCount">0</div><div class="hint">Histórico completo</div></article>
   </div>
   <div class="grid-main">
-   <section class="panel"><div class="panel-head"><div><h2>Clientes com saldo em aberto</h2><p class="sub">Consumo atual + dívidas antigas</p></div><button class="text-btn" data-goto="clients">Ver todos →</button></div><div id="topDebtors" class="client-list"></div></section>
-   <section class="panel"><div class="panel-head"><div><h2>Últimos pagamentos</h2><p class="sub">Recebimentos mais recentes</p></div></div><div id="recentPayments" class="client-list"></div></section>
+   <section class="panel"><div class="panel-head"><div><h2>Quem tem valores pendentes</h2><p class="sub">Clientes com saldo a receber</p></div><button class="text-btn" data-goto="clients">Ver todos →</button></div><div id="topDebtors" class="client-list"></div></section>
+   <section class="panel"><div class="panel-head"><div><h2>Pagamentos recentes</h2><p class="sub">Últimos valores recebidos</p></div></div><div id="recentPayments" class="client-list"></div></section>
   </div>
  </section>
  <section id="clientsPage" class="page hidden">
-  <div class="clients-page-intro"><div><span class="eyebrow">CARTEIRA DE CLIENTES</span><h2>Clientes da lanchonete</h2><p>Consumo, dívidas antigas e total em aberto de cada pessoa.</p></div><button id="addClientBtn" class="primary">＋ Cadastrar cliente</button></div>
+  <div class="clients-page-intro"><div><span class="eyebrow">CARTEIRA DE CLIENTES</span><h2>Seus clientes</h2><p>Consulte o cadastro, veja o histórico e acompanhe quanto falta receber.</p></div><button id="addClientBtn" class="primary">＋ Cadastrar cliente</button></div>
   <div class="search-row"><input class="search" id="clientSearch" placeholder="Pesquisar cliente pelo nome..."></div>
   <div class="panel"><div class="panel-head"><div><h2>Lista de clientes</h2><p class="sub">Abra uma ficha para consultar detalhes e pagamentos.</p></div></div><div id="clientsTable" class="client-profile-list"></div></div>
  </section>
  <section id="historyPage" class="page hidden">
-  <div class="filter-bar"><input class="search" id="historySearch" placeholder="Filtrar por cliente..."><input id="historyMonth" type="month"><button id="exportBtn" class="secondary">Exportar CSV</button></div>
+  <div class="page-intro"><div><span class="eyebrow">CONSULTA E CONFERÊNCIA</span><h2>Todos os lançamentos</h2><p>Veja compras, valores recebidos e saldo restante. Use os filtros para localizar um período ou cliente.</p></div></div><div class="filter-bar"><input class="search" id="historySearch" placeholder="Buscar pelo nome do cliente..."><label class="filter-label">Mês <input id="historyMonth" type="month"></label><button id="exportBtn" class="secondary">↓ Exportar planilha</button></div>
   <div class="panel table-panel"><table><thead><tr><th>DATA</th><th>CLIENTE</th><th>DESCRIÇÃO</th><th>VALOR</th><th>RECEBIDO</th><th>SALDO</th></tr></thead><tbody id="historyTable"></tbody></table></div>
  </section>
- <section id="debtsPage" class="page hidden"><div class="panel"><div class="panel-head"><div><p class="eyebrow">SALDOS ANTERIORES</p><h2>Dívidas antigas</h2></div><span class="muted">Baixas parciais preservam o histórico</span></div><div id="legacyList" class="list"></div></div></section>
- <section id="companiesPage" class="page hidden"><div class="panel"><div class="panel-head"><div><p class="eyebrow">CONTAS CORPORATIVAS</p><h2>Empresas e consumos</h2></div></div><div id="companiesList" class="list"></div></div></section>
+ <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Resumo das dívidas anteriores</h2></div><span class="muted">O histórico original é preservado</span></div><div id="legacyList" class="list"></div></div></section>
+ <section id="companiesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">CONTAS CORPORATIVAS</span><h2>Empresas</h2><p>Organize os consumos vinculados a empresas e acompanhe os lançamentos por pessoa.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Empresas cadastradas</h2></div></div><div id="companiesList" class="list"></div></div></section>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div id="modalContent"></div></div></div>
 <div id="toast" class="toast"></div><script src="app.js?v=20261208-6"></script>
