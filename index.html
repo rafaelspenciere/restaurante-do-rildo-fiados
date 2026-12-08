@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#6d321e"><meta name="description" content="Controle de clientes, consumos, dívidas e pagamentos do Restaurante do Rildo."><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="apple-touch-icon" href="favicon.svg?v=1"><title>Conta da Lanchonete | Restaurante do Rildo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261208-10">
+<link rel="stylesheet" href="style.css?v=20261208-11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -20,11 +20,12 @@
   <button class="nav" data-page="history"><span>☷</span> Lançamentos</button>
   <button class="nav" data-page="debts"><span>◷</span> Dívidas antigas</button>
   <button class="nav" data-page="companies"><span>▣</span> Empresas</button>
+  <button class="nav" data-page="reports"><span>▤</span> Relatórios</button>
  </nav>
  <div class="side-bottom"><div class="side-note"><strong>Feito para a rotina 🍟</strong><p>Consumo do mês, contas antigas e pagamentos em um painel simples.</p></div><span class="tiny" id="adminLabel">Administrador</span><button id="logoutBtn" class="logout">Sair ↗</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">PAINEL DO RESTAURANTE</div><h1 id="pageTitle">Visão geral</h1><p class="topbar-description" id="pageDescription">Acompanhe os valores, clientes e movimentações em um só lugar.</p></div><div class="top-actions"><span class="sync" id="todayLabel">Ambiente seguro</span><button class="secondary" id="refreshBtn" type="button">↻ Atualizar dados</button><button class="primary" id="quickPurchase" type="button">＋ Registrar consumo</button></div></header>
+ <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">PAINEL DO RESTAURANTE</div><h1 id="pageTitle">Visão geral</h1><p class="topbar-description" id="pageDescription">Acompanhe os valores, clientes e movimentações em um só lugar.</p></div><div class="top-actions"><button class="secondary global-search-trigger" id="globalSearchBtn" type="button">⌕ Buscar em tudo <kbd>Ctrl K</kbd></button><span class="sync" id="todayLabel">Ambiente seguro</span><button class="secondary" id="refreshBtn" type="button">↻ Atualizar dados</button><button class="primary" id="quickPurchase" type="button">＋ Registrar consumo</button></div></header>
  <section id="overviewPage" class="page">
   <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Cobranças em lote</h2><p class="sub">Envie os saldos pendentes de clientes e empresas em uma única ação.</p></div><button class="primary" id="sendAllCharges">Enviar todas as cobranças</button></div><p class="muted" id="bulkChargeStatus">Serão enviados e-mails apenas para cadastros com saldo pendente e e-mail válido.</p></div>
   <div class="stats">
@@ -49,7 +50,13 @@
  </section>
  <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Dívidas por cliente</h2><p class="sub">Pesquise uma pessoa, abra o cadastro para ver os períodos e edite os valores quando precisar.</p></div><span class="muted">Histórico preservado</span></div><div id="legacyList" class="list"></div></div></section>
  <section id="companiesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">CONTAS CORPORATIVAS</span><h2>Empresas</h2><p>Organize os consumos vinculados a empresas e acompanhe os lançamentos por pessoa.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Empresas cadastradas</h2></div></div><div id="companiesList" class="list"></div></div></section>
+ <section id="reportsPage" class="page hidden">
+  <div class="page-intro"><div><span class="eyebrow">INTELIGÊNCIA DO NEGÓCIO</span><h2>Relatórios e ferramentas</h2><p>Tenha uma visão clara do movimento, acompanhe os saldos e exporte seus dados quando precisar.</p></div><button id="exportAllBtn" class="primary">↓ Exportar dados</button></div>
+  <div class="report-cards" id="reportCards"></div>
+  <div class="panel report-panel"><div class="panel-head"><div><h2>Resumo do mês atual</h2><p class="sub">Valores registrados no mês corrente, com base nas datas dos lançamentos e pagamentos.</p></div></div><div id="monthlyReport" class="report-grid"></div></div>
+  <div class="panel report-panel"><div class="panel-head"><div><h2>Central de exportação</h2><p class="sub">Baixe arquivos CSV que abrem no Excel ou Google Planilhas.</p></div></div><div class="export-grid"><button class="export-tile" data-export="clients">♙<b>Clientes</b><small>Cadastros e saldos</small></button><button class="export-tile" data-export="purchases">☷<b>Consumos</b><small>Compras e saldos</small></button><button class="export-tile" data-export="payments">✓<b>Pagamentos</b><small>Recebimentos</small></button><button class="export-tile" data-export="debts">◷<b>Dívidas antigas</b><small>Valores e pagamentos</small></button><button class="export-tile" data-export="companies">▣<b>Empresas</b><small>Consumos corporativos</small></button></div></div>
+ </section>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div id="modalContent"></div></div></div>
-<div id="toast" class="toast"></div><script src="app.js?v=20261208-12"></script>
+<div id="toast" class="toast"></div><script src="app.js?v=20261208-13"></script>
 </body></html>
