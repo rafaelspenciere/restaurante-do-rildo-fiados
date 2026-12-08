@@ -64,7 +64,16 @@ function exportDataset(type){
  if(type==='companies'){name='empresas-consumos';rows=[['Empresa','Pessoa','Período','Valor','Pago','Saldo','Observações'],...consumptions.map(x=>[x.company_name,x.person_name,x.period,x.amount,x.paid_accumulated,Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),x.notes])]}
  if(rows.length>1)csvDownload(name+'-'+stamp+'.csv',rows);else toast('Não há dados para exportar nesta categoria.');
 }
-function exportAllData(){['clients','purchases','payments','debts','companies'].forEach((t,i)=>setTimeout(()=>exportDataset(t),i*450));toast('Preparando os arquivos para download.')}
+function exportAllData(){
+ const rows=[['CATEGORIA','CAMPO 1','CAMPO 2','CAMPO 3','VALOR ORIGINAL','PAGO','SALDO','OBSERVAÇÕES']];
+ clients.forEach(c=>rows.push(['CLIENTE',c.name,c.email,c.phone,'','','',c.notes||'']));
+ purchases.forEach(p=>rows.push(['CONSUMO',p.client_name,p.purchased_at||p.created_at,p.description||p.location,p.amount,p.paid_accumulated,Math.max(0,Number(p.amount)-Number(p.paid_accumulated||0)),p.notes||'']));
+ payments.forEach(p=>rows.push(['PAGAMENTO',p.client_name,p.paid_at||p.created_at,'',p.amount,'','','']));
+ legacy.forEach(d=>rows.push(['DÍVIDA ANTIGA',d.client_name,(d.month_label||'')+'/'+d.year,'',d.original_amount,d.paid_accumulated,Math.max(0,Number(d.original_amount)-Number(d.paid_accumulated||0)),d.notes||'']));
+ consumptions.forEach(x=>rows.push(['CONSUMO EMPRESA',x.company_name,x.person_name,x.period,x.amount,x.paid_accumulated,Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),x.notes||'']));
+ csvDownload('backup-financeiro-'+new Date().toISOString().slice(0,10)+'.csv',rows);
+ toast('Backup financeiro preparado em um único arquivo.');
+}
 function renderReports(){
  const month=new Date().toISOString().slice(0,7);
  const monthPurchases=purchases.filter(p=>String(p.purchased_at||p.created_at||'').startsWith(month));
@@ -83,6 +92,8 @@ function openGlobalSearch(){
  clients.filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(q)||String(x.email||'').toLowerCase().includes(q)||String(x.phone||'').includes(q)).slice(0,6).forEach(x=>hits.push({kind:'Cliente',name:x.name,sub:'Saldo: '+money(openBalance(x.id)),action:()=>clientProfile(x.id)}));
  companies.filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(q)).slice(0,5).forEach(x=>hits.push({kind:'Empresa',name:x.name,sub:'Abrir conta empresarial',action:()=>companyProfile(x.id)}));
  purchases.filter(x=>String(x.description||x.location||'').toLocaleLowerCase('pt-BR').includes(q)||String(x.client_name||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,5).forEach(x=>hits.push({kind:'Consumo',name:x.client_name||'Lançamento',sub:(x.description||x.location||'Compra')+' · '+money(x.amount),action:()=>{closeModal();page('history');$('#historySearch').value=x.client_name||'';renderHistory()}}));
+ legacy.filter(x=>String(x.client_name||'').toLocaleLowerCase('pt-BR').includes(q)||String(x.month_label||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,5).forEach(x=>hits.push({kind:'Dívida antiga',name:x.client_name||'Cliente',sub:(x.month_label||'Período')+'/'+x.year+' · Saldo '+money(Math.max(0,Number(x.original_amount)-Number(x.paid_accumulated||0))),action:()=>{closeModal();page('debts');const input=$('#legacySearch');if(input){input.value=x.client_name||'';renderLegacy()}}}));
+ payments.filter(x=>String(x.client_name||'').toLocaleLowerCase('pt-BR').includes(q)||String(x.notes||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,4).forEach(x=>hits.push({kind:'Pagamento',name:x.client_name||'Recebimento',sub:dateFmt(x.paid_at||x.created_at)+' · '+money(x.amount),action:()=>{closeModal();const c=clients.find(c=>c.id===x.client_id);if(c)clientProfile(c.id);else page('history')}}));
  $('#globalSearchResults').innerHTML=hits.length?hits.map((x,i)=>'<button type="button" class="global-result" data-result="'+i+'"><span><b>'+esc(x.name)+'</b><small>'+esc(x.kind)+' · '+esc(x.sub)+'</small></span><span>↗</span></button>').join(''):'<div class="empty">Nenhum resultado encontrado.</div>';
  $('#globalSearchResults').querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>hits[Number(b.dataset.result)].action());
  };
@@ -98,6 +109,11 @@ $('#exportAllBtn')?.addEventListener('click',exportAllData);
 document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>exportDataset(b.dataset.export));
 
 $('#addClientBtn').onclick=()=>clientModal();
+$('#quickNewClient')?.addEventListener('click',()=>clientModal());
+$('#quickNewDebt')?.addEventListener('click',()=>legacyDebtForm());
+$('#quickNewCompany')?.addEventListener('click',()=>{const b=$('#addCompanyBtn');if(b)b.click();else page('companies')});
+$('#quickOpenReports')?.addEventListener('click',()=>page('reports'));
+
 function openModal(content,wide=true){$('#modalContent').innerHTML=content;$('#modal').classList.remove('hidden');$('#modal').classList.toggle('modal-wide',wide)}
 function closeModal(){$('#modal').classList.add('hidden')}$('#closeModal').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 function clientModal(c={}){openModal('<p class="eyebrow">CADASTRO DE CLIENTE</p><h3>'+(c.id?'Editar cliente':'Novo cliente')+'</h3><form id="clientForm" class="form-grid"><label>Nome completo<input name="name" required value="'+esc(c.name||'')+'"></label><label>E-mail<input name="email" type="email" value="'+esc(c.email||'')+'"></label><label>Telefone<input name="phone" value="'+esc(c.phone||'')+'"></label><label>Observações<input name="notes" value="'+esc(c.notes||'')+'"></label><div class="modal-actions span-all"><button type="button" class="secondary" id="cancelModal">Cancelar</button><button class="primary">Salvar cadastro</button></div></form>',false);$('#cancelModal').onclick=closeModal;$('#clientForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),data={name:f.get('name').trim(),email:f.get('email')||null,phone:f.get('phone')||null,notes:f.get('notes')||null,active:true};const r=c.id?await sb.from('clients').update(data).eq('id',c.id):await sb.from('clients').insert({...data,id:'CLI'+Date.now()});if(r.error){toast(r.error.message);return}await loadAll();closeModal();toast('Cadastro salvo.')}}
