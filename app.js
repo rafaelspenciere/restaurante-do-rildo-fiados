@@ -4,7 +4,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=s=>document.querySelector(s);
 const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let clients=[],purchases=[],payments=[],legacy=[],companies=[],consumptions=[],companyMembers=[],companyPayments=[];
+let clients=[],purchases=[],payments=[],legacy=[],companies=[],consumptions=[],companyMembers=[],companyPayments=[],paymentRequests=[];
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 async function isAdmin(user){const {data,error}=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();return !error&&!!data}
 async function boot(){const hash=new URLSearchParams(location.hash.slice(1));if(hash.get('error')||hash.get('error_description')){showLogin();$('#loginError').textContent='O link expirou ou já foi utilizado. Solicite outro.';return}const setup=new URLSearchParams(location.search).get('setup-password')==='1';const {data:{session}}=await sb.auth.getSession();if(session&&setup&&await isAdmin(session.user)){showPasswordSetup();return}if(session&&await isAdmin(session.user)){await showApp(session.user)}else{if(session)await sb.auth.signOut();showLogin()}}
@@ -14,7 +14,7 @@ $('#passwordSetupForm').addEventListener('submit',async e=>{e.preventDefault();c
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.currentTarget.querySelector('button');btn.disabled=true;$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});if(error)throw error;if(!await isAdmin(data.user)){await sb.auth.signOut();throw new Error('Usuário sem permissão de administrador.')}await showApp(data.user)}catch(err){$('#loginError').textContent=err.message||'Não foi possível entrar.'}finally{btn.disabled=false}});
 async function showApp(user){$('#loginView').classList.add('hidden');$('#appView').classList.remove('hidden');$('#adminLabel').textContent=user.email||'Administrador';$('#todayLabel').textContent=new Date().toLocaleDateString('pt-BR');await loadAll()}
 $('#logoutBtn').onclick=async()=>{await sb.auth.signOut();showLogin()};
-async function loadAll(){const tables=['clients','purchases','payments','legacy_debts','companies','company_consumptions','company_members','company_payments'];const results=await Promise.all(tables.map(t=>sb.from(t).select('*').order('created_at',{ascending:false}).limit(5000)));for(let i=0;i<results.length;i++){if(results[i].error){toast('Falha ao carregar '+tables[i]+': '+results[i].error.message);return}}[clients,purchases,payments,legacy,companies,consumptions,companyMembers,companyPayments]=results.map(r=>r.data||[]);renderAll()}
+async function loadAll(){const tables=['clients','purchases','payments','legacy_debts','companies','company_consumptions','company_members','company_payments','payment_requests'];const results=await Promise.all(tables.map(t=>sb.from(t).select('*').order('created_at',{ascending:false}).limit(5000)));for(let i=0;i<results.length;i++){if(results[i].error){toast('Falha ao carregar '+tables[i]+': '+results[i].error.message);return}}[clients,purchases,payments,legacy,companies,consumptions,companyMembers,companyPayments,paymentRequests]=results.map(r=>r.data||[]);renderAll()}
 function openBalance(id){const p=purchases.filter(x=>x.client_id===id&&!x.archived).reduce((s,x)=>s+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);const l=legacy.filter(x=>x.client_id===id).reduce((s,x)=>s+Math.max(0,Number(x.original_amount)-Number(x.paid_accumulated||0)),0);return p+l}
 function paidTotal(id){return payments.filter(x=>x.client_id===id).reduce((s,x)=>s+Number(x.amount||0),0)}
 function row(title,sub,value){return '<div class="list-row"><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><span class="amount">'+esc(value)+'</span></div>'}
@@ -109,7 +109,13 @@ function companyProfile(id){
  cp.forEach(p=>{h+='<div class="timeline-row"><div class="timeline-icon payment-icon">✓</div><div class="timeline-main"><b>Pagamento recebido · '+(p.method==='dinheiro'?'Dinheiro':'Mercado Pago')+'</b><small>'+dateFmt(p.paid_at||p.created_at)+(p.notes?' · '+esc(p.notes):'')+'</small></div><div class="timeline-value green-text">'+money(p.amount)+'</div></div>'});
  if(!cp.length)h+='<div class="empty">Nenhum pagamento registrado para esta empresa.</div>';
  h+='</div></div>';
+ const cashRequests=paymentRequests.filter(x=>x.company_id===id&&x.status==='cash_pending').sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+ h+='<div class="profile-section"><div class="section-heading"><div><p class="eyebrow">AGUARDANDO RECEBIMENTO</p><h4>Solicitações de pagamento em dinheiro</h4></div><span class="muted">'+cashRequests.length+' pendente(s)</span></div><div class="company-person-history">';
+ if(cashRequests.length){cashRequests.forEach(r=>{h+='<div class="timeline-row"><div class="timeline-icon purchase-icon">R$</div><div class="timeline-main"><b>Solicitação de '+esc(r.client_name||c.name)+'</b><small>'+dateFmt(r.created_at)+' · Aguardando recebimento no caixa</small></div><div class="timeline-value">'+money(r.amount)+'</div><button type="button" class="primary" data-confirm-cash="'+esc(r.id)+'">Confirmar recebimento</button></div>'})}
+ else h+='<div class="empty">Nenhuma solicitação aguardando confirmação.</div>';
+ h+='</div></div>';
  openModal(h,true);
+ $('#modalContent').querySelectorAll('[data-confirm-cash]').forEach(btn=>btn.onclick=()=>confirmCompanyCashRequest(btn.dataset.confirmCash,id));
  $('#editCompanyEmail').onclick=()=>{const email=prompt('E-mail da empresa para receber cobranças:',c.email||'');if(email===null)return;sb.from('companies').update({email:email.trim()||null}).eq('id',id).then(r=>{if(r.error)toast(r.error.message);else loadAll().then(()=>companyProfile(id))})};
  $('#companyCharge').onclick=()=>companyChargeForm(c);
  $('#companyCash').onclick=()=>companyCashForm(c);
@@ -138,6 +144,20 @@ function companyCashForm(c){
  if(ins.error){toast('O saldo foi atualizado, mas o histórico do pagamento falhou: '+ins.error.message);return}
  await loadAll();companyProfile(c.id);toast('Pagamento em dinheiro registrado.');
  };
+}
+async function confirmCompanyCashRequest(requestId,companyId){
+ const request=paymentRequests.find(x=>x.id===requestId&&x.company_id===companyId&&x.status==='cash_pending');
+ if(!request){toast('Esta solicitação não está mais pendente. Atualize o painel.');return}
+ const amount=Number(request.metadata?.chosen_amount??request.amount);
+ if(!(amount>0)){toast('Valor da solicitação inválido.');return}
+ if(!confirm('Confirma que recebeu '+money(amount)+' em dinheiro da empresa?'))return;
+ const btn=$('[data-confirm-cash="'+requestId+'"]');if(btn){btn.disabled=true;btn.textContent='Confirmando...'}
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  const response=await fetch(SUPABASE_URL+'/functions/v1/confirm-cash-payment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({request_id:requestId})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'Não foi possível confirmar o recebimento.');
+  await loadAll();companyProfile(companyId);toast('Recebimento de '+money(amount)+' confirmado.');
+ }catch(error){toast(error.message);if(btn){btn.disabled=false;btn.textContent='Confirmar recebimento'}}
 }
 function companyPersonProfile(companyId,personName){
  const company=companies.find(x=>x.id===companyId);if(!company)return;
