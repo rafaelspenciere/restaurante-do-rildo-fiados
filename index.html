@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#6d321e"><meta name="description" content="Controle de clientes, consumos, dívidas e pagamentos do Restaurante do Rildo."><link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="apple-touch-icon" href="favicon.svg?v=1"><title>Conta da Lanchonete | Restaurante do Rildo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261208-9">
+<link rel="stylesheet" href="style.css?v=20261208-10">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -47,9 +47,9 @@
   <div class="page-intro"><div><span class="eyebrow">CONSULTA E CONFERÊNCIA</span><h2>Todos os lançamentos</h2><p>Veja compras, valores recebidos e saldo restante. Use os filtros para localizar um período ou cliente.</p></div></div><div class="filter-bar"><input class="search" id="historySearch" placeholder="Buscar pelo nome do cliente..."><label class="filter-label">Mês <input id="historyMonth" type="month"></label><button id="exportBtn" class="secondary">↓ Exportar planilha</button></div>
   <div class="panel table-panel"><table><thead><tr><th>DATA</th><th>CLIENTE</th><th>DESCRIÇÃO</th><th>VALOR</th><th>RECEBIDO</th><th>SALDO</th></tr></thead><tbody id="historyTable"></tbody></table></div>
  </section>
- <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Dívidas por cliente</h2><p class="sub">Clique no nome para abrir os períodos e valores antigos daquela pessoa.</p></div><span class="muted">O histórico original é preservado</span></div><div id="legacyList" class="list"></div></div></section>
+ <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Dívidas por cliente</h2><p class="sub">Pesquise uma pessoa, abra o cadastro para ver os períodos e edite os valores quando precisar.</p></div><span class="muted">Histórico preservado</span></div><div id="legacyList" class="list"></div></div></section>
  <section id="companiesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">CONTAS CORPORATIVAS</span><h2>Empresas</h2><p>Organize os consumos vinculados a empresas e acompanhe os lançamentos por pessoa.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Empresas cadastradas</h2></div></div><div id="companiesList" class="list"></div></div></section>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div id="modalContent"></div></div></div>
-<div id="toast" class="toast"></div><script src="app.js?v=20261208-11"></script>
+<div id="toast" class="toast"></div><script src="app.js?v=20261208-12"></script>
 </body></html>
