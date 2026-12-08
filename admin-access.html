@@ -1,4 +1,48 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ativar administrador | Controle de Fiados</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main class="login-wrap"><section class="login-card"><div class="brand-mark">F</div><p class="eyebrow">PRIMEIRO ACESSO</p><h1>Ativar administrador</h1><p class="muted">Enviaremos um link seguro para criar ou redefinir sua senha. Não há cadastro público.</p><form id="form"><label>E-mail<input id="email" type="email" value="faelspenciere@gmail.com" readonly></label><button class="primary full">Enviar link de acesso</button><p id="msg" class="muted"></p></form><p class="muted"><a href="index.html">Voltar ao login</a></p></section></main><script>
-const sb=window.supabase.createClient("https://oflnivsghqzbfmbpbtxq.supabase.co","sb_publishable_TJdeMRIQbmyIJTg8jKydzw_8PfEksJQ");
-document.querySelector('#form').onsubmit=async e=>{e.preventDefault();const m=document.querySelector('#msg');m.textContent='Enviando…';const redirectTo=location.origin+'/index.html?setup-password=1';const {error}=await sb.auth.resetPasswordForEmail('faelspenciere@gmail.com',{redirectTo});m.textContent=error?'Não foi possível enviar: '+error.message:'Link enviado! Confira a caixa de entrada e o spam. Abra o link no mesmo navegador para criar sua senha e depois entrar no painel.'};
-</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primeiro acesso | Controle de Fiados</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main class="login-wrap">
+  <section class="login-card">
+    <div class="brand-mark">F</div>
+    <p class="eyebrow">PRIMEIRO ACESSO</p>
+    <h1>Criar senha do administrador</h1>
+    <p class="muted">Enviaremos um link exclusivo para você definir sua senha. Este acesso é restrito ao administrador.</p>
+    <form id="form">
+      <label>E-mail
+        <input id="email" type="email" value="faelspenciere@gmail.com" readonly>
+      </label>
+      <button id="send" class="primary full" type="submit">Enviar link para criar senha</button>
+      <p id="msg" class="muted" role="status" aria-live="polite"></p>
+    </form>
+    <p class="muted"><a href="index.html">Voltar ao login</a></p>
+  </section>
+</main>
+<script>
+const SUPABASE_URL = "https://oflnivsghqzbfmbpbtxq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TJdeMRIQbmyIJTg8jKydzw_8PfEksJQ";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+document.querySelector("#form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.querySelector("#send");
+  const message = document.querySelector("#msg");
+  button.disabled = true;
+  message.textContent = "Enviando link seguro…";
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    document.querySelector("#email").value,
+    { redirectTo: new URL("reset-password.html", window.location.href).href }
+  );
+  button.disabled = false;
+  message.textContent = error
+    ? "Não foi possível enviar o link: " + error.message
+    : "Link de redefinição enviado. Abra o e-mail mais recente e clique em “Redefinir senha”. O link é de uso único e expira.";
+});
+</script>
+</body>
+</html>
