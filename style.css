@@ -204,3 +204,49 @@ input:focus,select:focus,textarea:focus,.search:focus{border-color:#d78a5d;box-s
 .legacy-debt-row{padding:10px 4px}
 .small-action{padding:7px 11px;font-size:12px}
 @media(max-width:650px){.legacy-summary{grid-template-columns:1fr}.legacy-tools{align-items:stretch}.legacy-actions{width:100%}.legacy-actions button{flex:1}.legacy-client-card summary{align-items:flex-start;flex-direction:column}.legacy-debt-row{flex-wrap:wrap}}
+
+/* Renovação visual geral — identidade quente do Restaurante do Rildo */
+:root{--ink:#35251e;--muted:#89766b;--green:#9b4828;--green2:#f8e8dc;--bg:#faf6f1;--line:#eddfd3;--white:#fff;--red:#bd4e3e;--gold:#e7ad54;--shadow:0 12px 34px rgba(89,49,27,.08)}
+body{background:radial-gradient(ellipse at 85% 0%,rgba(231,173,84,.10),transparent 28%),var(--bg);color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,#512b1d,#3b2118);box-shadow:8px 0 30px rgba(59,33,24,.10)}
+.brand-mark{background:linear-gradient(145deg,#f7c46c,#e98b45);color:#552c1a;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.nav{border-radius:12px;margin:3px 10px;width:calc(100% - 20px);transition:.2s}
+.nav:hover{background:rgba(255,255,255,.10);transform:translateX(2px)}
+.nav.active{background:linear-gradient(90deg,#c86636,#a84928);box-shadow:0 7px 18px rgba(0,0,0,.16);color:#fff}
+.main{max-width:1600px}
+.topbar{position:sticky;top:0;z-index:15;background:rgba(250,246,241,.91);backdrop-filter:blur(14px);border-bottom:1px solid rgba(237,223,211,.8);padding-top:20px;padding-bottom:16px}
+.topbar h1,.page-intro h2,.clients-page-intro h2{font-family:Manrope,sans-serif;letter-spacing:-.035em;color:#42291e}
+.eyebrow{letter-spacing:.13em;color:#b15a32}
+.panel,.stat,.login-card{border:1px solid #eee1d6;box-shadow:0 10px 30px rgba(89,49,27,.055);border-radius:20px}
+.panel{background:rgba(255,255,255,.94)}
+.stat{background:linear-gradient(145deg,#fff,#fff8f1);transition:transform .2s,box-shadow .2s}
+.stat:hover,.report-kpi:hover{transform:translateY(-3px);box-shadow:0 15px 34px rgba(89,49,27,.10)}
+.stat-icon{background:#fff0df;color:#a64c29;border-radius:14px}
+button.primary{background:linear-gradient(135deg,#bd5a31,#923c22);box-shadow:0 6px 15px rgba(155,72,40,.18);border:0}
+button.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.secondary{border-color:#ead8c8;background:#fffaf5;color:#71412b}
+input,select,textarea{border-color:#e8d9cc;border-radius:11px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(194,98,52,.13);border-color:#c46a3c}
+.client-card,.list-row,.company-person-row{border-color:#eee0d4;background:#fffdfa;border-radius:15px;transition:.18s}
+.client-card:hover,.list-row:hover{border-color:#d9b69b;box-shadow:0 8px 22px rgba(89,49,27,.06)}
+.badge.open{background:#fff0e7;color:#ad4b2a}.badge.paid{background:#e8f4e9;color:#39724a}
+.global-search-trigger{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.global-search-trigger kbd{font-size:10px;border:1px solid #e6d6c8;border-radius:5px;padding:2px 5px;color:#9b8272;background:#fff}
+.global-search-input{width:100%;margin:8px 0 14px}
+.global-results{display:grid;gap:7px;max-height:55vh;overflow:auto}
+.global-result{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;padding:13px 15px;border:1px solid #eddfd3;border-radius:12px;background:#fffdfa;color:#42291e}
+.global-result:hover{background:#fff2e7;border-color:#d9b69b}
+.global-result span:first-child{display:grid;gap:4px}.global-result small{color:#8d786b;font-size:12px}
+.report-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.report-kpi{display:grid;gap:8px;padding:20px;border:1px solid #eee0d4;border-radius:18px;background:linear-gradient(145deg,#fff,#fff7ef);transition:.2s}
+.report-kpi small,.report-metric small{color:#8d786b;font-size:12px}.report-kpi strong{font:800 23px Manrope;color:#6e3822}
+.report-panel{margin-bottom:18px}
+.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-metric{padding:16px;border-radius:14px;background:#fff8f1;border:1px solid #f0e0d2;display:grid;gap:7px}
+.report-metric b{font:800 22px Manrope;color:#69371f}.report-metric span{font-size:12px;color:#8d786b}
+.export-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.export-tile{display:grid;gap:8px;justify-items:start;text-align:left;padding:17px;border:1px solid #eddfd3;border-radius:15px;background:#fffdfa;color:#a64c29;font-size:22px}
+.export-tile b{font-size:14px;color:#42291e}.export-tile small{font-size:11px;color:#8d786b}
+.export-tile:hover{background:#fff2e7;border-color:#d9b69b;transform:translateY(-2px)}
+@media(max-width:900px){.report-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.topbar{position:static}.top-actions{flex-wrap:wrap}.global-search-trigger{order:3;width:100%;justify-content:center}.report-grid{grid-template-columns:1fr}.report-cards{grid-template-columns:1fr 1fr}.export-grid{grid-template-columns:1fr 1fr}}
