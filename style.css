@@ -185,3 +185,22 @@ input:focus,select:focus,textarea:focus,.search:focus{border-color:#d78a5d;box-s
 .company-person-row .person-open{font-size:12px;font-weight:700;color:#b84d29;white-space:nowrap}
 .company-person-history{display:grid;gap:8px;margin-top:12px}
 @media(max-width:600px){.company-person-row{gap:9px;padding:11px}.company-person-row .person-open{font-size:11px}.company-person-row>strong{font-size:13px}}
+
+/* Área de dívidas antigas: pesquisa, resumo e ações */
+.legacy-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.legacy-tools .search{flex:1;min-width:190px;max-width:340px}
+.legacy-actions{display:flex;gap:8px;flex-wrap:wrap}
+.legacy-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.legacy-summary>div{display:grid;gap:6px;padding:15px 17px;background:linear-gradient(135deg,#fffaf4,#f8eee3);border:1px solid #efdfd0;border-radius:15px}
+.legacy-summary small{color:#887467;font-size:12px}
+.legacy-summary strong{font-size:20px;color:#60351f}
+.legacy-client-card{margin:0 0 10px;border:1px solid #eadbce;border-radius:14px;background:#fffdfb;overflow:hidden}
+.legacy-client-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;cursor:pointer;list-style:none}
+.legacy-client-card summary::-webkit-details-marker{display:none}
+.legacy-client-card summary>span{display:grid;gap:4px}
+.legacy-client-card summary small{font-size:12px;color:#8a7568}
+.legacy-client-card summary>b{color:#9b4227;white-space:nowrap}
+.legacy-client-card[open] summary{background:#fff5eb;border-bottom:1px solid #efdfd0}
+.legacy-debt-row{padding:10px 4px}
+.small-action{padding:7px 11px;font-size:12px}
+@media(max-width:650px){.legacy-summary{grid-template-columns:1fr}.legacy-tools{align-items:stretch}.legacy-actions{width:100%}.legacy-actions button{flex:1}.legacy-client-card summary{align-items:flex-start;flex-direction:column}.legacy-debt-row{flex-wrap:wrap}}
