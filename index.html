@@ -17,7 +17,7 @@
  <nav>
   <button class="nav active" data-page="overview"><span>⌂</span> Visão geral</button>
   <button class="nav" data-page="clients"><span>♙</span> Clientes</button>
-  <button class="nav" data-page="history"><span>☷</span> Histórico</button>
+  <button class="nav" data-page="history"><span>☷</span> Lançamentos</button>
   <button class="nav" data-page="debts"><span>◷</span> Dívidas antigas</button>
   <button class="nav" data-page="companies"><span>▣</span> Empresas</button>
   <button class="nav" data-page="reports"><span>▤</span> Relatórios</button>
@@ -46,8 +46,8 @@
   <div class="panel"><div class="panel-head"><div><h2>Lista de clientes</h2><p class="sub">Abra uma ficha para consultar detalhes e pagamentos.</p></div></div><div id="clientsTable" class="client-profile-list"></div></div>
  </section>
  <section id="historyPage" class="page hidden">
-  <div class="page-intro"><div><span class="eyebrow">HISTÓRICO COMPLETO</span><h2>Histórico de todas as contas</h2><p>Compras, pagamentos e dívidas antigas ficam guardados aqui, inclusive depois que a conta é quitada.</p></div></div><div class="filter-bar"><input class="search" id="historySearch" placeholder="Buscar cliente ou descrição..."><label class="filter-label">Mês <input id="historyMonth" type="month"></label><button id="exportBtn" class="secondary">↓ Exportar planilha</button></div>
-  <div class="panel table-panel"><table><thead><tr><th>DATA</th><th>TIPO</th><th>CLIENTE</th><th>DESCRIÇÃO</th><th>LANÇADO</th><th>PAGO</th><th>SALDO</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+  <div class="page-intro"><div><span class="eyebrow">CONSULTA E CONFERÊNCIA</span><h2>Todos os lançamentos</h2><p>Veja compras, valores recebidos e saldo restante. Use os filtros para localizar um período ou cliente.</p></div></div><div class="filter-bar"><input class="search" id="historySearch" placeholder="Buscar pelo nome do cliente..."><label class="filter-label">Mês <input id="historyMonth" type="month"></label><button id="exportBtn" class="secondary">↓ Exportar planilha</button></div>
+  <div class="panel table-panel"><table><thead><tr><th>DATA</th><th>CLIENTE</th><th>DESCRIÇÃO</th><th>VALOR</th><th>RECEBIDO</th><th>SALDO</th></tr></thead><tbody id="historyTable"></tbody></table></div>
  </section>
  <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Dívidas por cliente</h2><p class="sub">Pesquise uma pessoa, abra o cadastro para ver os períodos e edite os valores quando precisar.</p></div><span class="muted">Histórico preservado</span></div><div id="legacyList" class="list"></div></div></section>
  <section id="companiesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">CONTAS CORPORATIVAS</span><h2>Empresas</h2><p>Organize os consumos vinculados a empresas e acompanhe os lançamentos por pessoa.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Empresas cadastradas</h2></div></div><div id="companiesList" class="list"></div></div></section>
@@ -59,5 +59,5 @@
  </section>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div id="modalContent"></div></div></div>
-<div id="toast" class="toast"></div><script src="app.js?v=20261209-18"></script>
+<div id="toast" class="toast"></div><script src="app.js?v=20261209-17"></script>
 </body></html>
