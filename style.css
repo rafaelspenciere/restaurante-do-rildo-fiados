@@ -257,3 +257,47 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(194,98,52,.13);bo
 .quick-action>span{font-size:21px}.quick-action b{font-size:14px;color:#42291e}.quick-action small{font-size:11px;color:#8d786b}
 .quick-action:hover{background:#fff0e2;border-color:#d9b69b;transform:translateY(-2px)}
 @media(max-width:700px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Lançamentos compactos e recolhíveis */
+#historyPage .table-panel{padding:12px}
+#historyPage table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 5px}
+#historyPage thead{display:none}
+#historyPage .history-client-container>td{padding:0;border:0}
+#historyPage .history-client{border:1px solid #eee0d4;border-radius:11px;background:#fffdfa;overflow:hidden}
+#historyPage .history-client>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;cursor:pointer;list-style:none;background:#fffaf5}
+#historyPage .history-client>summary::-webkit-details-marker,
+#historyPage .history-year>summary::-webkit-details-marker,
+#historyPage .history-month>summary::-webkit-details-marker,
+#historyPage .history-day>summary::-webkit-details-marker{display:none}
+#historyPage .history-client>summary:before{content:"＋";color:#b65a32;font-weight:800;margin-right:2px}
+#historyPage .history-client[open]>summary:before{content:"−"}
+#historyPage .history-client-name{font-size:13px;font-weight:800;color:#482d20;flex:1}
+#historyPage .history-client-meta{font-size:11px;color:#927e70;white-space:nowrap}
+#historyPage .history-client-content{padding:5px 10px 9px}
+#historyPage .history-year{margin-top:5px;border-left:2px solid #e8c4a8;padding-left:8px}
+#historyPage .history-year>summary,#historyPage .history-month>summary,#historyPage .history-day>summary{display:flex;align-items:center;gap:8px;padding:5px 7px;cursor:pointer;list-style:none;font-size:12px;font-weight:750;color:#70452f}
+#historyPage .history-year>summary:before,#historyPage .history-month>summary:before,#historyPage .history-day>summary:before{content:"▸";color:#bd7049}
+#historyPage details[open]>summary:before{content:"▾"}
+#historyPage .history-year-content{padding-left:8px}
+#historyPage .history-month{margin:3px 0;border-left:1px solid #ead9cb;padding-left:7px}
+#historyPage .history-month>summary{font-size:11px;color:#86614a}
+#historyPage .history-day{margin:2px 0;border-left:1px solid #eee3d9;padding-left:7px}
+#historyPage .history-day>summary{font-size:11px;color:#9a7d69}
+#historyPage .history-client-content summary small{font-size:10px;font-weight:500;color:#a18e80}
+#historyPage .history-day-items{display:grid;gap:3px;padding:3px 0 5px 7px}
+#historyPage .history-compact-row{display:grid;grid-template-columns:76px minmax(100px,1fr) auto;align-items:center;gap:4px 10px;padding:6px 8px;border-radius:7px;background:#fffaf6;font-size:11px}
+#historyPage .history-time{color:#9b887a;font-size:10px}
+#historyPage .history-description{color:#50392c;min-width:0;overflow-wrap:anywhere}
+#historyPage .history-compact-row strong{font-size:11px;color:#70402b;white-space:nowrap}
+#historyPage .history-compact-row>small{grid-column:2/4;color:#998577;font-size:10px}
+@media(max-width:700px){
+ #historyPage .table-panel{padding:8px}
+ #historyPage .history-client>summary{padding:9px}
+ #historyPage .history-client-name{font-size:12px}
+ #historyPage .history-client-meta{font-size:10px}
+ #historyPage .history-compact-row{grid-template-columns:1fr auto;gap:3px 8px;padding:7px}
+ #historyPage .history-time{grid-column:1/-1}
+ #historyPage .history-description{font-size:11px}
+ #historyPage .history-compact-row>small{grid-column:1/-1}
+}
