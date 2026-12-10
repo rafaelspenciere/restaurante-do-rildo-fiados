@@ -4,7 +4,8 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=s=>document.querySelector(s);
 const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let clients=[],purchases=[],payments=[],legacy=[],companies=[],consumptions=[],companyMembers=[],companyPayments=[],paymentRequests=[];\nlet refreshTimer=null,isLoading=false;
+let clients=[],purchases=[],payments=[],legacy=[],companies=[],consumptions=[],companyMembers=[],companyPayments=[],paymentRequests=[];
+let refreshTimer=null,isLoading=false;
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 async function isAdmin(user){const {data,error}=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();return !error&&!!data}
 async function boot(){const hash=new URLSearchParams(location.hash.slice(1));if(hash.get('error')||hash.get('error_description')){showLogin();$('#loginError').textContent='O link expirou ou já foi utilizado. Solicite outro.';return}const setup=new URLSearchParams(location.search).get('setup-password')==='1';const {data:{session}}=await sb.auth.getSession();if(session&&setup&&await isAdmin(session.user)){showPasswordSetup();return}if(session&&await isAdmin(session.user)){await showApp(session.user)}else{if(session)await sb.auth.signOut();showLogin()}}
@@ -290,7 +291,8 @@ async function sendAllCharges(){
  }
  btn.disabled=false;status.textContent='Concluído: '+sent+' enviado(s), '+failed.length+' falha(s). Cadastros sem e-mail não foram incluídos.';toast('Cobranças em lote: '+sent+' enviadas, '+failed.length+' falhas.');if(failed.length)alert('Não foi possível enviar para:\n'+failed.join('\n'));
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#appView').classList.contains('hidden'))loadAll()});\n$('#refreshBtn').onclick=()=>loadAll();$('#sendAllCharges').onclick=sendAllCharges;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#appView').classList.contains('hidden'))loadAll()});
+$('#refreshBtn').onclick=()=>loadAll();$('#sendAllCharges').onclick=sendAllCharges;
 $('#quickPurchase').onclick=()=>quickConsumptionForm();
 function quickConsumptionForm(){
  openModal('<p class="eyebrow">REGISTRAR CONSUMO</p><h3>Quem realizou o consumo?</h3><form id="quickConsumptionForm" class="form-grid"><label class="span-all">Tipo de cadastro<select id="quickKind"><option value="client">Cliente individual</option><option value="company">Empresa</option></select></label><label class="span-all" id="quickTargetLabel">Cliente<select id="quickTarget" required><option value="">Selecione...</option>'+clients.filter(c=>c.active).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select></label><div class="modal-actions span-all"><button type="button" class="secondary" id="cancelQuick">Cancelar</button><button class="primary">Continuar</button></div></form>',false);
