@@ -53,7 +53,12 @@ function renderClients(){
  const list=clients.filter(c=>(filter==='all'||(filter==='archived'?c.active===false:c.active!==false))&&c.name.toLowerCase().includes(q)).map(c=>({...c,balance:openBalance(c.id),consumption:purchases.filter(p=>p.client_id===c.id).reduce((s,p)=>s+Number(p.amount||0),0)})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
  $('#clientsTable').innerHTML=list.map(c=>'<div class="client-card" data-client="'+esc(c.id)+'"><div class="avatar">'+esc(c.name.split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())+'</div><div class="client-info"><b>'+esc(c.name)+'</b><small>Consumo: '+money(c.consumption)+' · '+(c.active!==false?'Cliente ativo':'Arquivado')+'</small></div><div class="client-bal"><b>'+money(c.balance)+'</b><small>total devido</small></div><span class="badge '+(c.balance>0?'open':'paid')+'">'+(c.balance>0?'Em aberto':'Quitado')+'</span></div>').join('')||'<div class="empty">Nenhum cliente encontrado.</div>';
 }
-function renderCompanies(){$('#companiesList').innerHTML='<div class="toolbar"><button id="addCompanyBtn" class="primary">+ Nova empresa</button></div>'+companies.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'})).map(c=>{const a=consumptions.filter(x=>x.company_id===c.id);return '<div class="list-row"><div><b>'+esc(c.name)+'</b><small>'+a.length+' lançamentos</small></div><strong>'+money(a.reduce((s,x)=>s+Number(x.amount||0),0))+'</strong><button data-company="'+esc(c.id)+'">Abrir</button></div>'}).join('');$('#addCompanyBtn').onclick=async()=>{const name=prompt('Nome da empresa');if(!name)return;const email=prompt('E-mail para receber cobranças (opcional)')||null;const r=await sb.from('companies').insert({id:'EMP'+Date.now(),name:name.trim(),email:email?email.trim():null,active:true});if(r.error)toast(r.error.message);else loadAll()}}
+function renderCompanies(){
+ const root=$('#companiesList');if(!root)return;
+ root.innerHTML='<div class="toolbar"><button id="addCompanyBtn" class="primary" type="button">+ Nova empresa</button></div>'+companies.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'})).map(c=>{const items=consumptions.filter(x=>x.company_id===c.id);return '<div class="list-row"><div><b>'+esc(c.name)+'</b><small>'+items.length+' lançamentos</small></div><strong>'+money(items.reduce((s,x)=>s+Number(x.amount||0),0))+'</strong><button type="button" data-company="'+esc(c.id)+'">Abrir</button></div>'}).join('');
+ root.querySelectorAll('[data-company]').forEach(btn=>btn.addEventListener('click',()=>{try{companyProfile(btn.dataset.company)}catch(error){console.error('Erro ao abrir perfil da empresa:',error);toast('Não foi possível abrir o perfil: '+(error.message||'erro inesperado'))}}));
+ $('#addCompanyBtn').onclick=async()=>{const name=prompt('Nome da empresa');if(!name)return;const email=prompt('E-mail para receber cobranças (opcional)')||null;const r=await sb.from('companies').insert({id:'EMP'+Date.now(),name:name.trim(),email:email?email.trim():null,active:true});if(r.error)toast(r.error.message);else loadAll()};
+}
 function renderHistory(){
  const q=($('#historySearch').value||'').trim().toLocaleLowerCase('pt-BR'),m=$('#historyMonth').value;
  const rows=purchases.filter(p=>(p.client_name||'').toLocaleLowerCase('pt-BR').includes(q)&&(!m||String(p.purchased_at||p.created_at).startsWith(m))).sort((a,b)=>String(a.client_name||'').localeCompare(String(b.client_name||''),'pt-BR')||new Date(b.purchased_at||b.created_at)-new Date(a.purchased_at||a.created_at));
@@ -295,6 +300,7 @@ async function chargeForm(c){
 }
 function companyProfile(id){
  const c=companies.find(x=>x.id===id);if(!c)return;
+ const credit=Number(c.credit_balance||0);
  const a=consumptions.filter(x=>x.company_id===id);
  const names=[...new Set([...a.map(x=>x.person_name),...companyMembers.filter(x=>x.company_id===id).map(x=>x.person_name)].filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
  const total=a.reduce((s,x)=>s+Number(x.amount||0),0);
