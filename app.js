@@ -21,11 +21,20 @@ async function loadAll(){if(isLoading)return;isLoading=true;try{const tables=['c
 function isCurrentMonth(value){if(!value)return false;const d=new Date(value),n=new Date();return !Number.isNaN(d.getTime())&&d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}
 function grossOpenBalance(id){const p=purchases.filter(x=>x.client_id===id&&!x.archived).reduce((s,x)=>s+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);const l=legacy.filter(x=>x.client_id===id).reduce((s,x)=>s+Math.max(0,Number(x.original_amount)-Number(x.paid_accumulated||0)),0);return p+l}
 function openBalance(id){const c=clients.find(x=>x.id===id);return Math.max(0,grossOpenBalance(id)-Number(c?.credit_balance||0))}
-function paidTotal(id){return payments.filter(x=>x.client_id===id).reduce((s,x)=>s+Number(x.amount||0),0)}
+function currentCycleStart(){
+ const now=new Date(),rolloverFor=(year,month)=>new Date(year,month+1,-3,0,0,0,0);
+ const thisRollover=rolloverFor(now.getFullYear(),now.getMonth());
+ return now>=thisRollover?thisRollover:rolloverFor(now.getFullYear(),now.getMonth()-1);
+}
+function paidInCurrentCycle(id){
+ const start=currentCycleStart().getTime();
+ return payments.filter(x=>x.client_id===id&&new Date(x.paid_at||x.created_at||0).getTime()>=start).reduce((s,x)=>s+Number(x.amount||0),0);
+}
+function paidTotal(id){return paidInCurrentCycle(id)}
 function row(title,sub,value){return '<div class="list-row"><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><span class="amount">'+esc(value)+'</span></div>'}
 function renderAll(){
  const open=clients.reduce((s,cl)=>s+openBalance(cl.id),0);
- const received=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+ const cycleStart=currentCycleStart().getTime();\n const received=payments.filter(p=>new Date(p.paid_at||p.created_at||0).getTime()>=cycleStart).reduce((s,p)=>s+Number(p.amount||0),0);
  const openEl=$('#openTotal'),paidEl=$('#paidTotal');
  if(openEl)openEl.textContent=money(open);
  if(paidEl)paidEl.textContent=money(received);
@@ -120,8 +129,8 @@ function exportAllData(){
 }
 function renderReports(){
  const month=new Date().toISOString().slice(0,7);
- const monthPurchases=purchases.filter(p=>String(p.purchased_at||p.created_at||'').startsWith(month));
- const monthPayments=payments.filter(p=>String(p.paid_at||p.created_at||'').startsWith(month));
+ const monthPurchases=purchases.filter(p=>!p.archived&&String(p.purchased_at||p.created_at||'').startsWith(month));
+ const cycleStart=currentCycleStart().getTime();const monthPayments=payments.filter(p=>new Date(p.paid_at||p.created_at||0).getTime()>=cycleStart);
  const monthCompanies=consumptions.filter(p=>String(p.period||p.created_at||'').startsWith(month));
  const totalOpen=clients.reduce((s,c)=>s+openBalance(c.id),0);
  const companyOpen=companies.reduce((s,c)=>s+consumptions.filter(x=>x.company_id===c.id).reduce((v,x)=>v+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0),0);
