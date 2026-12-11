@@ -303,3 +303,22 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(194,98,52,.13);bo
 }
 
 .profile-credit{margin:-8px 0 18px;padding:12px 15px;border:1px solid #eadfd4;border-radius:10px;background:#fff8ef;color:#806d60;font-size:13px}.profile-credit strong{color:#8d4225}
+
+
+.profile-stat small{display:block;margin-top:7px;color:#806d60;font-size:12px;line-height:1.4}
+.profile-balance-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.profile-balance-list>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 13px;border:1px solid #eee2d7;border-radius:10px;background:#fffdfa;font-size:13px}
+.profile-balance-list strong{white-space:nowrap;color:#49352b}
+.profile-balance-total{grid-column:1/-1;background:#fff1e5!important;font-weight:700}
+.client-history-year,.client-history-month,.client-history-day{border:1px solid #eee2d7;border-radius:10px;background:#fffdfa;margin:7px 0;overflow:hidden}
+.client-history-year>summary,.client-history-month>summary,.client-history-day>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;font-weight:700;list-style:none}
+.client-history-year>summary::-webkit-details-marker,.client-history-month>summary::-webkit-details-marker,.client-history-day>summary::-webkit-details-marker{display:none}
+.client-history-year>summary:before,.client-history-month>summary:before,.client-history-day>summary:before{content:'＋';color:#a9512d;margin-right:5px}
+.client-history-year[open]>summary:before,.client-history-month[open]>summary:before,.client-history-day[open]>summary:before{content:'−'}
+.client-history-year>summary small,.client-history-month>summary small,.client-history-day>summary small{font-size:11px;font-weight:500;color:#8a776b}
+.client-history-year-content{padding:0 10px 8px}.client-history-month-content{padding:0 8px 8px}.client-history-items{padding:0 10px 8px}
+.client-history-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 2px;border-top:1px solid #f1eae3}
+.client-history-icon{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff0df;color:#9b5939;font-size:13px}
+.client-history-main{min-width:0;display:flex;flex-direction:column;gap:3px}.client-history-main b{font-size:12px;color:#49352b}.client-history-main small{font-size:11px;color:#88766b;line-height:1.4;overflow-wrap:anywhere}
+.client-history-row>strong{font-size:12px;white-space:nowrap}.client-history-detail{margin-top:3px}.client-history-detail summary{font-size:11px;color:#9a5938;cursor:pointer}.client-history-detail small{display:block;padding:5px 0}.debt-icon{background:#f8e9e4;color:#a34c35}
+@media(max-width:620px){.profile-balance-list{grid-template-columns:1fr}.profile-balance-total{grid-column:auto}.client-history-row{grid-template-columns:26px minmax(0,1fr) auto;gap:7px}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
