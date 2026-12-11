@@ -33,7 +33,7 @@ function renderAll(){
  $('#monthLaunchedTotal').textContent=money(launchedMonth);
  $('#oldDebtsTotal').textContent=money(oldDebtsOpen);
  $('#topDebtors').innerHTML=clients.map(cl=>({...cl,balance:openBalance(cl.id)})).filter(cl=>cl.balance>0).sort((a,b)=>b.balance-a.balance).slice(0,7).map(cl=>row(cl.name,'Em aberto',money(cl.balance))).join('')||'<div class="empty">Nenhum saldo pendente.</div>';
- $('#recentPayments').innerHTML=payments.slice(0,8).map(p=>row(p.client_name,new Date(p.paid_at||p.created_at).toLocaleDateString('pt-BR'),money(p.amount))).join('')||'<div class="empty">Nenhum pagamento registrado.</div>';
+ const recentPaymentsEl=$('#recentPayments');if(recentPaymentsEl)recentPaymentsEl.innerHTML=payments.slice(0,8).map(p=>row(p.client_name,new Date(p.paid_at||p.created_at).toLocaleDateString('pt-BR'),money(p.amount))).join('')||'<div class="empty">Nenhum pagamento registrado.</div>';
  renderClients();renderCompanies();renderHistory();renderLegacy();if($('#reportsPage'))renderReports()
 }
 function renderClients(){
