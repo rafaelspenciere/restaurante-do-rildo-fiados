@@ -154,7 +154,23 @@ function openGlobalSearch(){
 }
 function dateFmt(v){return v?new Date(v).toLocaleDateString('pt-BR'):'—'}
 function groupDate(v){const d=new Date(v||Date.now());return {year:String(d.getFullYear()),month:d.toLocaleDateString('pt-BR',{month:'long'}),day:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})}}
-function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('#'+name+'Page').classList.remove('hidden');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));const n={overview:['PAINEL DO RESTAURANTE','Visão geral','Acompanhe os valores, clientes e movimentações em um só lugar.'],clients:['CADASTRO E ACOMPANHAMENTO','Clientes','Consulte cadastros, histórico individual e valores pendentes.'],companies:['CONTAS CORPORATIVAS','Empresas','Organize os consumos e lançamentos de cada empresa.'],reports:['GESTÃO E ANÁLISE','Relatórios','Consulte indicadores e exporte seus dados.'],history:['CONSULTA E CONFERÊNCIA','Lançamentos','Pesquise compras, recebimentos e saldos por cliente e período.'],debts:['HISTÓRICO ANTERIOR','Dívidas antigas','Acompanhe os saldos trazidos de períodos anteriores.']};$('#pageEyebrow').textContent=n[name][0];$('#pageTitle').textContent=n[name][1];$('#pageDescription').textContent=n[name][2]}
+function page(name){
+ const target=document.getElementById(name+'Page');
+ const meta={
+  overview:['PAINEL DO RESTAURANTE','Visão geral','Acompanhe os valores, clientes e movimentações em um só lugar.'],
+  clients:['CADASTRO E ACOMPANHAMENTO','Clientes','Consulte cadastros, histórico individual e valores pendentes.'],
+  companies:['CONTAS CORPORATIVAS','Empresas','Organize os consumos e lançamentos de cada empresa.'],
+  reports:['GESTÃO E ANÁLISE','Relatórios','Consulte indicadores e exporte seus dados.'],
+  history:['CONSULTA E CONFERÊNCIA','Lançamentos','Pesquise compras, recebimentos e saldos por cliente e período.'],
+  debts:['HISTÓRICO ANTERIOR','Dívidas antigas','Acompanhe os saldos trazidos de períodos anteriores.']
+ };
+ if(!target||!meta[name]){console.error('Página não encontrada:',name);toast('Não foi possível abrir esta aba. Atualize a página e tente novamente.');return}
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ target.classList.remove('hidden');
+ document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
+ $('#pageEyebrow').textContent=meta[name][0];$('#pageTitle').textContent=meta[name][1];$('#pageDescription').textContent=meta[name][2];
+ if(name==='companies')renderCompanies();
+}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>page(b.dataset.goto));
 $('#clientSearch').addEventListener('input',renderClients);$('#clientStatusFilter').addEventListener('change',renderClients);$('#historySearch').addEventListener('input',renderHistory);$('#historyMonth').addEventListener('change',renderHistory);
 $('#globalSearchBtn').onclick=openGlobalSearch;
