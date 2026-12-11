@@ -34,7 +34,8 @@ function paidTotal(id){return paidInCurrentCycle(id)}
 function row(title,sub,value){return '<div class="list-row"><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><span class="amount">'+esc(value)+'</span></div>'}
 function renderAll(){
  const open=clients.reduce((s,cl)=>s+openBalance(cl.id),0);
- const cycleStart=currentCycleStart().getTime();\n const received=payments.filter(p=>new Date(p.paid_at||p.created_at||0).getTime()>=cycleStart).reduce((s,p)=>s+Number(p.amount||0),0);
+ const cycleStart=currentCycleStart().getTime();
+ const received=payments.filter(p=>new Date(p.paid_at||p.created_at||0).getTime()>=cycleStart).reduce((s,p)=>s+Number(p.amount||0),0);
  const openEl=$('#openTotal'),paidEl=$('#paidTotal');
  if(openEl)openEl.textContent=money(open);
  if(paidEl)paidEl.textContent=money(received);
