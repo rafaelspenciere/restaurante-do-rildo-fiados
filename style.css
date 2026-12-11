@@ -301,3 +301,5 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(194,98,52,.13);bo
  #historyPage .history-description{font-size:11px}
  #historyPage .history-compact-row>small{grid-column:1/-1}
 }
+
+.profile-credit{margin:-8px 0 18px;padding:12px 15px;border:1px solid #eadfd4;border-radius:10px;background:#fff8ef;color:#806d60;font-size:13px}.profile-credit strong{color:#8d4225}
