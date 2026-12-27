@@ -53,6 +53,29 @@ function renderClients(){
  const list=clients.filter(c=>(filter==='all'||(filter==='archived'?c.active===false:c.active!==false))&&c.name.toLowerCase().includes(q)).map(c=>({...c,balance:openBalance(c.id),consumption:purchases.filter(p=>p.client_id===c.id).reduce((s,p)=>s+Number(p.amount||0),0)})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
  $('#clientsTable').innerHTML=list.map(c=>'<div class="client-card" data-client="'+esc(c.id)+'"><div class="avatar">'+esc(c.name.split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())+'</div><div class="client-info"><b>'+esc(c.name)+'</b><small>Consumo: '+money(c.consumption)+' · '+(c.active!==false?'Cliente ativo':'Arquivado')+'</small></div><div class="client-bal"><b>'+money(c.balance)+'</b><small>total devido</small></div><span class="badge '+(c.balance>0?'open':'paid')+'">'+(c.balance>0?'Em aberto':'Quitado')+'</span></div>').join('')||'<div class="empty">Nenhum cliente encontrado.</div>';
 }
+function companyArchiveFromPayment(payment){
+ const prefix='Quitação integral do período. Histórico arquivado: ';
+ if(payment.method!=='quitacao_integral'||!String(payment.notes||'').startsWith(prefix))return null;
+ try{return JSON.parse(String(payment.notes).slice(prefix.length))}catch(error){console.warn('Arquivo de empresa inválido:',payment.id,error);return null}
+}
+function renderCompanyArchives(){
+ const root=$('#companyArchivesList');if(!root)return;
+ const records=companyPayments.map(payment=>({payment,archive:companyArchiveFromPayment(payment)})).filter(x=>x.archive).sort((a,b)=>new Date(b.payment.paid_at||b.payment.created_at)-new Date(a.payment.paid_at||a.payment.created_at));
+ if(!records.length){root.innerHTML='<div class="empty">Nenhum período arquivado ainda. Quando uma empresa for quitada, o registro aparecerá aqui.</div>';return}
+ root.innerHTML=records.map((x,i)=>{
+  const ar=x.archive,items=Array.isArray(ar.items)?ar.items:[],total=items.reduce((n,item)=>n+Number(item.amount||0),0);
+  return '<div class="list-row"><div><b>'+esc(ar.company_name||x.payment.company_name||'Empresa')+'</b><small>Quitado em '+dateFmt(ar.archived_at||x.payment.paid_at||x.payment.created_at)+' · '+items.length+' consumo(s) · Total consumido '+money(total)+'</small></div><strong>'+money(x.payment.amount||0)+'</strong><button type="button" class="secondary" data-open-company-archive="'+i+'">Ver histórico</button></div>';
+ }).join('');
+ root.querySelectorAll('[data-open-company-archive]').forEach(btn=>btn.onclick=()=>{
+  const x=records[Number(btn.dataset.openCompanyArchive)];if(!x)return;
+  const ar=x.archive,items=Array.isArray(ar.items)?ar.items:[],total=items.reduce((n,item)=>n+Number(item.amount||0),0),received=items.reduce((n,item)=>n+Number(item.paid_accumulated||0),0);
+  let body='<p class="eyebrow">ARQUIVO DE PERÍODO</p><h3>'+esc(ar.company_name||x.payment.company_name||'Empresa')+'</h3><div class="profile-stats"><article class="profile-stat"><span>Total consumido</span><strong>'+money(total)+'</strong></article><article class="profile-stat"><span>Já pago nos lançamentos</span><strong>'+money(received)+'</strong></article><article class="profile-stat"><span>Quitação registrada</span><strong>'+money(x.payment.amount||0)+'</strong></article><article class="profile-stat"><span>Encerrado em</span><strong>'+dateFmt(ar.archived_at||x.payment.paid_at||x.payment.created_at)+'</strong></article></div><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">LANÇAMENTOS ARQUIVADOS</p><h4>Consumos do período ('+items.length+')</h4></div></div><div class="company-person-history">';
+  if(items.length)items.slice().sort((a,b)=>new Date(a.period||0)-new Date(b.period||0)).forEach(item=>{body+='<div class="timeline-row"><div class="timeline-icon purchase-icon">＋</div><div class="timeline-main"><b>'+esc(item.person_name||'Pessoa não identificada')+'</b><small>'+dateFmt(item.period)+' · '+esc(item.description||item.notes||'Consumo')+(item.notes&&item.description?' · '+esc(item.notes):'')+'</small></div><div class="timeline-value">'+money(item.amount)+'</div></div>'});
+  else body+='<div class="empty">Este arquivo não contém itens detalhados.</div>';
+  body+='</div></div><div class="modal-actions"><button class="secondary" id="closeCompanyArchive">Fechar</button></div>';
+  openModal(body,true);$('#closeCompanyArchive').onclick=closeModal;
+ });
+}
 function renderCompanies(){
  const root=$('#companiesList');if(!root)return;
  root.innerHTML='<div class="toolbar"><button id="addCompanyBtn" class="primary" type="button">+ Nova empresa</button></div>'+companies.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'})).map(c=>{const items=consumptions.filter(x=>x.company_id===c.id);return '<div class="list-row"><div><b>'+esc(c.name)+'</b><small>'+items.length+' lançamentos</small></div><strong>'+money(items.reduce((s,x)=>s+Number(x.amount||0),0))+'</strong><button type="button" data-company="'+esc(c.id)+'">Abrir</button></div>'}).join('');
@@ -166,6 +189,7 @@ function page(name){
   clients:['CADASTRO E ACOMPANHAMENTO','Clientes','Consulte cadastros, histórico individual e valores pendentes.'],
   companies:['CONTAS CORPORATIVAS','Empresas','Organize os consumos e lançamentos de cada empresa.'],
   reports:['GESTÃO E ANÁLISE','Relatórios','Consulte indicadores e exporte seus dados.'],
+  companyArchives:['ARQUIVO FINANCEIRO','Histórico das empresas','Consulte períodos encerrados e pagamentos de cada empresa.'],
   history:['CONSULTA E CONFERÊNCIA','Lançamentos','Pesquise compras, recebimentos e saldos por cliente e período.'],
   debts:['HISTÓRICO ANTERIOR','Dívidas antigas','Acompanhe os saldos trazidos de períodos anteriores.']
  };
@@ -175,6 +199,7 @@ function page(name){
  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
  $('#pageEyebrow').textContent=meta[name][0];$('#pageTitle').textContent=meta[name][1];$('#pageDescription').textContent=meta[name][2];
  if(name==='companies')renderCompanies();
+ if(name==='companyArchives')renderCompanyArchives();
 }
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>page(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>page(b.dataset.goto));
 $('#clientSearch').addEventListener('input',renderClients);$('#clientStatusFilter').addEventListener('change',renderClients);$('#historySearch').addEventListener('input',renderHistory);$('#historyMonth').addEventListener('change',renderHistory);
@@ -415,13 +440,13 @@ async function settleCompanyAccount(c){
  if(!confirm(msg))return;
  const btn=$('#companySettle');if(btn){btn.disabled=true;btn.textContent='Processando...'}
  try{
-  if(pending>0){
+  {
    const ins=await sb.from('company_payments').insert({id:'SET'+Date.now(),company_id:c.id,company_name:c.name,paid_at:new Date().toISOString(),amount:Number(pending.toFixed(2)),method:'quitacao_integral',notes:'Quitação integral do período. Histórico arquivado: '+JSON.stringify(archive)});
    if(ins.error)throw new Error('Não foi possível registrar o pagamento: '+ins.error.message);
   }
   const del=await sb.from('company_consumptions').delete().eq('company_id',c.id);
   if(del.error)throw new Error('O pagamento foi registrado, mas não foi possível limpar os lançamentos: '+del.error.message);
-  await loadAll();companyProfile(c.id);toast('Empresa quitada. Período zerado e histórico anterior arquivado no pagamento.');
+  await loadAll();page('companyArchives');toast('Empresa quitada. Período zerado e histórico salvo em Histórico empresas.');
  }catch(error){toast(error.message);if(btn){btn.disabled=false;btn.textContent='Quitar e zerar período'}await loadAll()}
 }
 function companyPersonProfile(companyId,personName){
