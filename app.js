@@ -55,7 +55,7 @@ function renderClients(){
 }
 function companyArchiveFromPayment(payment){
  const prefix='Quitação integral do período. Histórico arquivado: ';
- if(!String(payment.notes||'').startsWith(prefix))return null;
+ if(payment.method!=='quitacao_integral'||!String(payment.notes||'').startsWith(prefix))return null;
  try{return JSON.parse(String(payment.notes).slice(prefix.length))}catch(error){console.warn('Arquivo de empresa inválido:',payment.id,error);return null}
 }
 function renderCompanyArchives(){
@@ -445,7 +445,7 @@ async function settleCompanyAccount(c){
  const btn=$('#companySettle');if(btn){btn.disabled=true;btn.textContent='Processando...'}
  try{
   {
-   const ins=await sb.from('company_payments').insert({id:'SET'+Date.now(),company_id:c.id,company_name:c.name,paid_at:new Date().toISOString(),amount:Number(pending.toFixed(2)),method:'outro',notes:'Quitação integral do período. Histórico arquivado: '+JSON.stringify(archive)});
+   const ins=await sb.from('company_payments').insert({id:'SET'+Date.now(),company_id:c.id,company_name:c.name,paid_at:new Date().toISOString(),amount:Number(pending.toFixed(2)),method:'quitacao_integral',notes:'Quitação integral do período. Histórico arquivado: '+JSON.stringify(archive)});
    if(ins.error)throw new Error('Não foi possível registrar o pagamento: '+ins.error.message);
   }
   const del=await sb.from('company_consumptions').delete().eq('company_id',c.id);
