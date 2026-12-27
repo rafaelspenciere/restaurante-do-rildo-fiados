@@ -53,6 +53,12 @@ function renderClients(){
  const list=clients.filter(c=>(filter==='all'||(filter==='archived'?c.active===false:c.active!==false))&&c.name.toLowerCase().includes(q)).map(c=>({...c,balance:openBalance(c.id),consumption:purchases.filter(p=>p.client_id===c.id).reduce((s,p)=>s+Number(p.amount||0),0)})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
  $('#clientsTable').innerHTML=list.map(c=>'<div class="client-card" data-client="'+esc(c.id)+'"><div class="avatar">'+esc(c.name.split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())+'</div><div class="client-info"><b>'+esc(c.name)+'</b><small>Consumo: '+money(c.consumption)+' · '+(c.active!==false?'Cliente ativo':'Arquivado')+'</small></div><div class="client-bal"><b>'+money(c.balance)+'</b><small>total devido</small></div><span class="badge '+(c.balance>0?'open':'paid')+'">'+(c.balance>0?'Em aberto':'Quitado')+'</span></div>').join('')||'<div class="empty">Nenhum cliente encontrado.</div>';
 }
+function companyCurrentPeriodPayments(companyId){
+ const all=companyPayments.filter(p=>p.company_id===companyId);
+ const settlements=all.filter(p=>p.method==='quitacao_integral').sort((a,b)=>new Date(b.paid_at||b.created_at||0)-new Date(a.paid_at||a.created_at||0));
+ const lastSettlementAt=settlements.length?new Date(settlements[0].paid_at||settlements[0].created_at||0).getTime():0;
+ return all.filter(p=>p.method!=='quitacao_integral'&&new Date(p.paid_at||p.created_at||0).getTime()>lastSettlementAt);
+}
 function companyArchiveFromPayment(payment){
  const prefix='Quitação integral do período. Histórico arquivado: ';
  if(payment.method!=='quitacao_integral'||!String(payment.notes||'').startsWith(prefix))return null;
@@ -351,7 +357,7 @@ function companyProfile(id){
  const a=consumptions.filter(x=>x.company_id===id);
  const names=[...new Set([...a.map(x=>x.person_name),...companyMembers.filter(x=>x.company_id===id).map(x=>x.person_name)].filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
  const total=a.reduce((s,x)=>s+Number(x.amount||0),0);
- const received=companyPayments.filter(x=>x.company_id===id).reduce((s,x)=>s+Number(x.amount||0),0);
+ const currentPeriodPayments=companyCurrentPeriodPayments(id);\n const received=currentPeriodPayments.reduce((s,x)=>s+Number(x.amount||0),0);
  const pending=a.reduce((s,x)=>s+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);
  let h='<div class="profile-head"><div><p class="eyebrow">PERFIL DA EMPRESA</p><h3>'+esc(c.name)+'</h3><p>Consulte cada pessoa e abra seu histórico individual de consumo.</p></div></div><div class="profile-stats"><article class="profile-stat"><span>Consumo total</span><strong>'+money(total)+'</strong></article><article class="profile-stat"><span>Recebido</span><strong>'+money(received)+'</strong></article><article class="profile-stat"><span>Em aberto</span><strong>'+money(pending)+'</strong></article><article class="profile-stat"><span>Pessoas</span><strong>'+names.length+'</strong></article><article class="profile-stat"><span>Lançamentos</span><strong>'+a.length+'</strong></article></div><div class="profile-actions"><button class="secondary" id="editCompanyEmail">Editar e-mail</button><button class="secondary" id="companyPerson">+ Vincular pessoa</button><button class="primary" id="companyUse">+ Registrar consumo</button><button class="secondary" id="companyCash">Registrar pagamento manual</button><button class="primary" id="companySettle">Quitar e zerar período</button><button class="primary" id="companyCharge">Enviar cobrança por e-mail</button><button class="secondary" id="companyPng">↓ Gerar relatório PDF</button></div><p class="muted">E-mail de cobrança: <strong>'+esc(c.email||'Não cadastrado')+'</strong></p><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">CADASTRO DA EMPRESA</p><h4>Pessoas vinculadas</h4></div><span class="muted">Clique em uma pessoa para abrir os detalhes</span></div><div class="company-people-list">';
  names.forEach((n,i)=>{
@@ -361,7 +367,7 @@ function companyProfile(id){
  });
  if(!names.length)h+='<div class="empty">Nenhuma pessoa vinculada ou com consumo registrado.</div>';
  h+='</div></div><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">FINANCEIRO</p><h4>Pagamentos recebidos</h4></div></div><div class="company-person-history">';
- const cp=companyPayments.filter(x=>x.company_id===id).sort((x,y)=>new Date(y.paid_at||y.created_at)-new Date(x.paid_at||x.created_at));
+ const cp=currentPeriodPayments.slice().sort((x,y)=>new Date(y.paid_at||y.created_at)-new Date(x.paid_at||x.created_at));
  cp.forEach(p=>{h+='<div class="timeline-row"><div class="timeline-icon payment-icon">✓</div><div class="timeline-main"><b>Pagamento recebido · '+(p.method==='quitacao_integral'?'Quitação integral':p.method==='dinheiro'?'Dinheiro':p.method==='pix'?'Pix':p.method==='cartao'?'Cartão':p.method==='transferencia'?'Transferência':'Mercado Pago')+'</b><small>'+dateFmt(p.paid_at||p.created_at)+(p.notes?' · '+esc(p.notes.startsWith('Quitação integral do período. Histórico arquivado:')?'Histórico anterior arquivado neste pagamento':p.notes):'')+'</small></div><div class="timeline-value green-text">'+money(p.amount)+'</div></div>'});
  if(!cp.length)h+='<div class="empty">Nenhum pagamento registrado para esta empresa.</div>';
  h+='</div></div>';
@@ -439,7 +445,7 @@ async function settleCompanyAccount(c){
  const rows=consumptions.filter(x=>x.company_id===c.id).slice();
  const pending=rows.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);
  if(!rows.length){toast('Não há lançamentos para encerrar nesta empresa.');return}
- const archive={type:'company_period_settlement_archive',company_id:c.id,company_name:c.name,archived_at:new Date().toISOString(),items:rows.map(x=>({id:x.id,person_name:x.person_name,period:x.period,description:x.description,notes:x.notes,amount:Number(x.amount||0),paid_accumulated:Number(x.paid_accumulated||0)})),payments:companyPayments.filter(p=>p.company_id===c.id).map(p=>({id:p.id,paid_at:p.paid_at||p.created_at,amount:Number(p.amount||0),method:p.method,notes:p.notes}))};
+ const archive={type:'company_period_settlement_archive',company_id:c.id,company_name:c.name,archived_at:new Date().toISOString(),items:rows.map(x=>({id:x.id,person_name:x.person_name,period:x.period,description:x.description,notes:x.notes,amount:Number(x.amount||0),paid_accumulated:Number(x.paid_accumulated||0)})),payments:companyCurrentPeriodPayments(c.id).map(p=>({id:p.id,paid_at:p.paid_at||p.created_at,amount:Number(p.amount||0),method:p.method,notes:p.notes}))};
  const msg='Confirma a quitação integral de '+money(pending)+' da empresa '+c.name+'? Os lançamentos atuais serão removidos da tela para iniciar um novo período. Um resumo do histórico anterior ficará guardado no registro deste pagamento.';
  if(!confirm(msg))return;
  const btn=$('#companySettle');if(btn){btn.disabled=true;btn.textContent='Processando...'}
