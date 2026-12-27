@@ -206,13 +206,31 @@ function clientProfile(id){
  let h='<div class="profile-head"><div><p class="eyebrow">FICHA FINANCEIRA</p><h3>'+esc(c.name)+'</h3><p>'+esc(c.email||'E-mail não cadastrado')+' · '+esc(c.phone||'Telefone não cadastrado')+'</p></div><span class="status '+(bal<=0?'status-paid':'status-open')+'">'+(bal<=0?'Tudo quitado':'Saldo em aberto')+'</span></div>'+
  '<div class="profile-stats"><article class="profile-stat"><span>Compras lançadas · '+esc(periodLabel)+'</span><strong>'+money(monthLaunched)+'</strong><small>Em aberto: '+money(monthOpen)+'</small></article><article class="profile-stat"><span>Total recebido</span><strong class="green-text">'+money(paid)+'</strong><small>Pagamentos registrados</small></article><article class="profile-stat"><span>Dívidas antigas em aberto</span><strong class="red-text">'+money(oldDebtOpen)+'</strong><small>Saldo de períodos anteriores</small></article><article class="profile-stat"><span>Total ainda devido</span><strong class="'+(bal>0?'red-text':'green-text')+'">'+money(bal)+'</strong><small>Compras + dívidas antigas − crédito</small></article></div>'+
  '<div class="profile-credit">Crédito disponível para próximas compras: <strong>'+money(credit)+'</strong></div>'+
- '<div class="profile-actions"><button class="secondary" id="editProfile">Editar cadastro</button><button class="secondary" id="addPurchase">＋ Nova compra</button><button class="primary" id="registerClientPayment">＋ Registrar pagamento</button>'+(bal>0?'<button class="primary" id="sendCharge">Enviar cobrança</button>':'<span class="status status-paid">Nenhum valor pendente</span>')+'</div>'+
+ '<div class="profile-actions"><button class="secondary" id="editProfile">Editar cadastro</button><button class="secondary" id="addPurchase">＋ Nova compra</button>'+(activePeriod&&monthPurchases.length?'<button class="secondary" id="transferPeriod">Transferir período para dívidas antigas</button>':'')+'<button class="primary" id="registerClientPayment">＋ Registrar pagamento</button>'+(bal>0?'<button class="primary" id="sendCharge">Enviar cobrança</button>':'<span class="status status-paid">Nenhum valor pendente</span>')+'</div>'+
  '<div class="profile-section"><div class="section-heading"><div><p class="eyebrow">RESUMO DA CONTA</p><h4>Pendências</h4></div><span class="muted">'+pendingPurchases.length+' compras · '+pendingDebts.length+' dívidas antigas</span></div><div class="profile-balance-list"><div><span>Saldo das compras do período</span><strong>'+money(monthOpen)+'</strong></div><div><span>Saldo das dívidas antigas</span><strong>'+money(oldDebtOpen)+'</strong></div><div><span>Crédito disponível</span><strong>'+money(credit)+'</strong></div><div class="profile-balance-total"><span>Total a pagar</span><strong>'+money(bal)+'</strong></div></div></div>'+
  '<div class="profile-section"><div class="section-heading"><div><p class="eyebrow">HISTÓRICO COMPLETO</p><h4>Compras, pagamentos e dívidas</h4></div><span class="muted">Organizado por ano, mês e dia</span></div><div id="clientTimeline">'+clientTimeline(allPurchases,payments.filter(x=>x.client_id===id),allDebts)+'</div></div>';
  if(c.active===false)h=h.replace(/<div class="profile-actions">.*?<\/div>/,'<div class="profile-actions"><button class="primary" id="restoreClient">Reativar cliente</button><button class="secondary" id="editProfile">Editar cadastro</button></div>');
  else h=h.replace('<div class="profile-actions">','<div class="profile-actions"><button class="secondary" id="archiveClient">Arquivar cliente</button>');
  openModal(h,true);$('#editProfile').onclick=()=>clientModal(c);
- if(c.active!==false){$('#addPurchase').onclick=()=>purchaseForm(c);$('#registerClientPayment').onclick=()=>clientPaymentForm(c);if($('#sendCharge'))$('#sendCharge').onclick=()=>chargeForm(c);$('#archiveClient').onclick=()=>archiveClient(c)}else $('#restoreClient').onclick=()=>setClientActive(c,true);
+ if(c.active!==false){
+  $('#addPurchase').onclick=()=>purchaseForm(c);
+  $('#registerClientPayment').onclick=()=>clientPaymentForm(c);
+  if($('#sendCharge'))$('#sendCharge').onclick=()=>chargeForm(c);
+  $('#archiveClient').onclick=()=>archiveClient(c);
+  if($('#transferPeriod'))$('#transferPeriod').onclick=async()=>{
+   const periodStart=activePeriod+'-01';
+   const message='Encerrar o período de '+periodLabel+' de '+c.name+'?\\n\\nCompras lançadas: '+money(monthLaunched)+'\\nJá pago: '+money(monthLaunched-monthOpen)+'\\nSaldo que será transferido para dívidas antigas: '+money(monthOpen)+'\\n\\nAs compras serão arquivadas, continuarão no histórico e o saldo restante será somado às dívidas antigas. Esta ação não apaga pagamentos.';
+   if(!confirm(message))return;
+   const button=$('#transferPeriod');if(button){button.disabled=true;button.textContent='Transferindo...'}
+   try{
+    const {data,error}=await sb.rpc('archive_client_purchase_period',{p_client_id:id,p_period_start:periodStart});
+    if(error)throw error;
+    if(data?.status==='empty')throw new Error('Não há compras ativas neste período para transferir.');
+    await loadAll();clientProfile(id);
+    toast('Período encerrado. '+money(Number(data?.moved_to_legacy||0))+' transferidos para dívidas antigas.');
+   }catch(error){console.error('Falha ao transferir período para dívidas antigas:',error);toast('Não foi possível transferir: '+(error.message||'erro inesperado'));if(button){button.disabled=false;button.textContent='Transferir período para dívidas antigas'}}
+  };
+ }else $('#restoreClient').onclick=()=>setClientActive(c,true);
 }
 async function setClientActive(c,active){const action=active?'reativar':'arquivar';if(!confirm((active?'Reativar':'Arquivar')+' o cliente "'+c.name+'"? '+(active?'Ele voltará para a lista de clientes ativos.':'O cadastro sairá da lista ativa, mas dívidas, compras, pagamentos e histórico serão preservados.')))return;const r=await sb.from('clients').update({active}).eq('id',c.id);if(r.error){toast('Não foi possível '+action+' o cliente: '+r.error.message);return}await loadAll();if(active){clientProfile(c.id);toast('Cliente reativado.')}else{closeModal();$('#clientStatusFilter').value='archived';renderClients();toast('Cliente arquivado. Histórico financeiro preservado.')}}
 function archiveClient(c){return setClientActive(c,false)}
