@@ -333,7 +333,7 @@ function companyProfile(id){
  if(!names.length)h+='<div class="empty">Nenhuma pessoa vinculada ou com consumo registrado.</div>';
  h+='</div></div><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">FINANCEIRO</p><h4>Pagamentos recebidos</h4></div></div><div class="company-person-history">';
  const cp=companyPayments.filter(x=>x.company_id===id).sort((x,y)=>new Date(y.paid_at||y.created_at)-new Date(x.paid_at||x.created_at));
- cp.forEach(p=>{h+='<div class="timeline-row"><div class="timeline-icon payment-icon">✓</div><div class="timeline-main"><b>Pagamento recebido · '+(p.method==='dinheiro'?'Dinheiro':'Mercado Pago')+'</b><small>'+dateFmt(p.paid_at||p.created_at)+(p.notes?' · '+esc(p.notes):'')+'</small></div><div class="timeline-value green-text">'+money(p.amount)+'</div></div>'});
+ cp.forEach(p=>{h+='<div class="timeline-row"><div class="timeline-icon payment-icon">✓</div><div class="timeline-main"><b>Pagamento recebido · '+(p.method==='quitacao_integral'?'Quitação integral':p.method==='dinheiro'?'Dinheiro':p.method==='pix'?'Pix':p.method==='cartao'?'Cartão':p.method==='transferencia'?'Transferência':'Mercado Pago')+'</b><small>'+dateFmt(p.paid_at||p.created_at)+(p.notes?' · '+esc(p.notes.startsWith('Quitação integral do período. Histórico arquivado:')?'Histórico anterior arquivado neste pagamento':p.notes):'')+'</small></div><div class="timeline-value green-text">'+money(p.amount)+'</div></div>'});
  if(!cp.length)h+='<div class="empty">Nenhum pagamento registrado para esta empresa.</div>';
  h+='</div></div>';
  const cashRequests=paymentRequests.filter(x=>x.company_id===id&&x.status==='cash_pending').sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
