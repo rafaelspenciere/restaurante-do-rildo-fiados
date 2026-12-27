@@ -324,7 +324,7 @@ function companyProfile(id){
  const total=a.reduce((s,x)=>s+Number(x.amount||0),0);
  const received=companyPayments.filter(x=>x.company_id===id).reduce((s,x)=>s+Number(x.amount||0),0);
  const pending=a.reduce((s,x)=>s+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);
- let h='<div class="profile-head"><div><p class="eyebrow">PERFIL DA EMPRESA</p><h3>'+esc(c.name)+'</h3><p>Consulte cada pessoa e abra seu histórico individual de consumo.</p></div></div><div class="profile-stats"><article class="profile-stat"><span>Consumo total</span><strong>'+money(total)+'</strong></article><article class="profile-stat"><span>Recebido</span><strong>'+money(received)+'</strong></article><article class="profile-stat"><span>Em aberto</span><strong>'+money(pending)+'</strong></article><article class="profile-stat"><span>Pessoas</span><strong>'+names.length+'</strong></article><article class="profile-stat"><span>Lançamentos</span><strong>'+a.length+'</strong></article></div><div class="profile-actions"><button class="secondary" id="editCompanyEmail">Editar e-mail</button><button class="secondary" id="companyPerson">+ Vincular pessoa</button><button class="primary" id="companyUse">+ Registrar consumo</button><button class="secondary" id="companyCash">Registrar pagamento manual</button><button class="primary" id="companyCharge">Enviar cobrança por e-mail</button><button class="secondary" id="companyPng">↓ Gerar relatório PDF</button></div><p class="muted">E-mail de cobrança: <strong>'+esc(c.email||'Não cadastrado')+'</strong></p><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">CADASTRO DA EMPRESA</p><h4>Pessoas vinculadas</h4></div><span class="muted">Clique em uma pessoa para abrir os detalhes</span></div><div class="company-people-list">';
+ let h='<div class="profile-head"><div><p class="eyebrow">PERFIL DA EMPRESA</p><h3>'+esc(c.name)+'</h3><p>Consulte cada pessoa e abra seu histórico individual de consumo.</p></div></div><div class="profile-stats"><article class="profile-stat"><span>Consumo total</span><strong>'+money(total)+'</strong></article><article class="profile-stat"><span>Recebido</span><strong>'+money(received)+'</strong></article><article class="profile-stat"><span>Em aberto</span><strong>'+money(pending)+'</strong></article><article class="profile-stat"><span>Pessoas</span><strong>'+names.length+'</strong></article><article class="profile-stat"><span>Lançamentos</span><strong>'+a.length+'</strong></article></div><div class="profile-actions"><button class="secondary" id="editCompanyEmail">Editar e-mail</button><button class="secondary" id="companyPerson">+ Vincular pessoa</button><button class="primary" id="companyUse">+ Registrar consumo</button><button class="secondary" id="companyCash">Registrar pagamento manual</button><button class="primary" id="companySettle">Quitar e zerar período</button><button class="primary" id="companyCharge">Enviar cobrança por e-mail</button><button class="secondary" id="companyPng">↓ Gerar relatório PDF</button></div><p class="muted">E-mail de cobrança: <strong>'+esc(c.email||'Não cadastrado')+'</strong></p><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">CADASTRO DA EMPRESA</p><h4>Pessoas vinculadas</h4></div><span class="muted">Clique em uma pessoa para abrir os detalhes</span></div><div class="company-people-list">';
  names.forEach((n,i)=>{
   const rows=a.filter(x=>x.person_name===n);
   const sum=rows.reduce((s,x)=>s+Number(x.amount||0),0);
@@ -346,6 +346,7 @@ function companyProfile(id){
  $('#editCompanyEmail').onclick=()=>{const email=prompt('E-mail da empresa para receber cobranças:',c.email||'');if(email===null)return;sb.from('companies').update({email:email.trim()||null}).eq('id',id).then(r=>{if(r.error)toast(r.error.message);else loadAll().then(()=>companyProfile(id))})};
  $('#companyCharge').onclick=()=>companyChargeForm(c);
  $('#companyCash').onclick=()=>companyCashForm(c);
+ $('#companySettle').onclick=()=>settleCompanyAccount(c);
  $('#companyPerson').onclick=()=>{const n=prompt('Nome da pessoa');if(!n)return;const r=prompt('ID do cliente cadastrado (opcional)')||null;sb.from('company_members').insert({id:'MEM'+Date.now(),company_id:id,client_id:r,person_name:n.trim(),active:true}).then(x=>{if(x.error)toast(x.error.message);else loadAll().then(()=>companyProfile(id))})};
  $('#companyUse').onclick=()=>companyConsumptionForm(c);
  $('#companyPng').onclick=()=>{
@@ -404,6 +405,24 @@ async function confirmCompanyCashRequest(requestId,companyId){
   const result=await response.json();if(!response.ok)throw new Error(result.error||'Não foi possível confirmar o recebimento.');
   await loadAll();companyProfile(companyId);toast('Recebimento de '+money(amount)+' confirmado.');
  }catch(error){toast(error.message);if(btn){btn.disabled=false;btn.textContent='Confirmar recebimento'}}
+}
+async function settleCompanyAccount(c){
+ const rows=consumptions.filter(x=>x.company_id===c.id).slice();
+ const pending=rows.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);
+ if(!rows.length){toast('Não há lançamentos para encerrar nesta empresa.');return}
+ const archive={type:'company_period_settlement_archive',company_id:c.id,company_name:c.name,archived_at:new Date().toISOString(),items:rows.map(x=>({id:x.id,person_name:x.person_name,period:x.period,description:x.description,notes:x.notes,amount:Number(x.amount||0),paid_accumulated:Number(x.paid_accumulated||0)}))};
+ const msg='Confirma a quitação integral de '+money(pending)+' da empresa '+c.name+'? Os lançamentos atuais serão removidos da tela para iniciar um novo período. Um resumo do histórico anterior ficará guardado no registro deste pagamento.';
+ if(!confirm(msg))return;
+ const btn=$('#companySettle');if(btn){btn.disabled=true;btn.textContent='Processando...'}
+ try{
+  if(pending>0){
+   const ins=await sb.from('company_payments').insert({id:'SET'+Date.now(),company_id:c.id,company_name:c.name,paid_at:new Date().toISOString(),amount:Number(pending.toFixed(2)),method:'quitacao_integral',notes:'Quitação integral do período. Histórico arquivado: '+JSON.stringify(archive)});
+   if(ins.error)throw new Error('Não foi possível registrar o pagamento: '+ins.error.message);
+  }
+  const del=await sb.from('company_consumptions').delete().eq('company_id',c.id);
+  if(del.error)throw new Error('O pagamento foi registrado, mas não foi possível limpar os lançamentos: '+del.error.message);
+  await loadAll();companyProfile(c.id);toast('Empresa quitada. Período zerado e histórico anterior arquivado no pagamento.');
+ }catch(error){toast(error.message);if(btn){btn.disabled=false;btn.textContent='Quitar e zerar período'}await loadAll()}
 }
 function companyPersonProfile(companyId,personName){
  const company=companies.find(x=>x.id===companyId);if(!company)return;
