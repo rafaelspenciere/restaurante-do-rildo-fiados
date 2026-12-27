@@ -72,7 +72,11 @@ function renderCompanyArchives(){
   let body='<p class="eyebrow">ARQUIVO DE PERÍODO</p><h3>'+esc(ar.company_name||x.payment.company_name||'Empresa')+'</h3><div class="profile-stats"><article class="profile-stat"><span>Total consumido</span><strong>'+money(total)+'</strong></article><article class="profile-stat"><span>Já pago nos lançamentos</span><strong>'+money(received)+'</strong></article><article class="profile-stat"><span>Quitação registrada</span><strong>'+money(x.payment.amount||0)+'</strong></article><article class="profile-stat"><span>Encerrado em</span><strong>'+dateFmt(ar.archived_at||x.payment.paid_at||x.payment.created_at)+'</strong></article></div><div class="profile-section"><div class="section-heading"><div><p class="eyebrow">LANÇAMENTOS ARQUIVADOS</p><h4>Consumos do período ('+items.length+')</h4></div></div><div class="company-person-history">';
   if(items.length)items.slice().sort((a,b)=>new Date(a.period||0)-new Date(b.period||0)).forEach(item=>{body+='<div class="timeline-row"><div class="timeline-icon purchase-icon">＋</div><div class="timeline-main"><b>'+esc(item.person_name||'Pessoa não identificada')+'</b><small>'+dateFmt(item.period)+' · '+esc(item.description||item.notes||'Consumo')+(item.notes&&item.description?' · '+esc(item.notes):'')+'</small></div><div class="timeline-value">'+money(item.amount)+'</div></div>'});
   else body+='<div class="empty">Este arquivo não contém itens detalhados.</div>';
-  body+='</div></div><div class="modal-actions"><button class="secondary" id="closeCompanyArchive">Fechar</button></div>';
+  const oldPayments=Array.isArray(ar.payments)?ar.payments:[];
+  body+='<div class="profile-section"><div class="section-heading"><div><p class="eyebrow">RECEBIMENTOS ANTERIORES</p><h4>Pagamentos registrados ('+oldPayments.length+')</h4></div></div><div class="company-person-history">';
+  if(oldPayments.length)oldPayments.forEach(p=>{body+='<div class="timeline-row"><div class="timeline-icon payment-icon">✓</div><div class="timeline-main"><b>'+esc(p.method||'Pagamento')+'</b><small>'+dateFmt(p.paid_at)+(p.notes?' · '+esc(p.notes):'')+'</small></div><div class="timeline-value green-text">'+money(p.amount)+'</div></div>'});
+  else body+='<div class="empty">Nenhum pagamento anterior detalhado neste arquivo.</div>';
+  body+='</div></div></div><div class="modal-actions"><button class="secondary" id="closeCompanyArchive">Fechar</button></div>';
   openModal(body,true);$('#closeCompanyArchive').onclick=closeModal;
  });
 }
@@ -435,7 +439,7 @@ async function settleCompanyAccount(c){
  const rows=consumptions.filter(x=>x.company_id===c.id).slice();
  const pending=rows.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),0);
  if(!rows.length){toast('Não há lançamentos para encerrar nesta empresa.');return}
- const archive={type:'company_period_settlement_archive',company_id:c.id,company_name:c.name,archived_at:new Date().toISOString(),items:rows.map(x=>({id:x.id,person_name:x.person_name,period:x.period,description:x.description,notes:x.notes,amount:Number(x.amount||0),paid_accumulated:Number(x.paid_accumulated||0)}))};
+ const archive={type:'company_period_settlement_archive',company_id:c.id,company_name:c.name,archived_at:new Date().toISOString(),items:rows.map(x=>({id:x.id,person_name:x.person_name,period:x.period,description:x.description,notes:x.notes,amount:Number(x.amount||0),paid_accumulated:Number(x.paid_accumulated||0)})),payments:companyPayments.filter(p=>p.company_id===c.id).map(p=>({id:p.id,paid_at:p.paid_at||p.created_at,amount:Number(p.amount||0),method:p.method,notes:p.notes}))};
  const msg='Confirma a quitação integral de '+money(pending)+' da empresa '+c.name+'? Os lançamentos atuais serão removidos da tela para iniciar um novo período. Um resumo do histórico anterior ficará guardado no registro deste pagamento.';
  if(!confirm(msg))return;
  const btn=$('#companySettle');if(btn){btn.disabled=true;btn.textContent='Processando...'}
