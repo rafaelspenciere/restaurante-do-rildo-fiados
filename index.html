@@ -20,6 +20,7 @@
   <button class="nav" data-page="history"><span>☷</span> Lançamentos</button>
   <button class="nav" data-page="debts"><span>◷</span> Dívidas antigas</button>
   <button class="nav" data-page="companies"><span>▣</span> Empresas</button>
+  <button class="nav" data-page="companyArchives"><span>▤</span> Histórico empresas</button>
   <button class="nav" data-page="reports"><span>▤</span> Relatórios</button>
  </nav>
  <div class="side-bottom"><div class="side-note"><strong>Feito para a rotina 🍟</strong><p>Consumo do mês, contas antigas e pagamentos em um painel simples.</p></div><span class="tiny" id="adminLabel">Administrador</span><button id="logoutBtn" class="logout">Sair ↗</button></div>
@@ -51,6 +52,7 @@
  </section>
  <section id="debtsPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">HISTÓRICO ANTERIOR</span><h2>Dívidas antigas</h2><p>Consulte valores trazidos de períodos anteriores e acompanhe os pagamentos parciais.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Dívidas por cliente</h2><p class="sub">Pesquise uma pessoa, abra o cadastro para ver os períodos e edite os valores quando precisar.</p></div><span class="muted">Histórico preservado</span></div><div id="legacyList" class="list"></div></div></section>
  <section id="companiesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">CONTAS CORPORATIVAS</span><h2>Empresas</h2><p>Organize os consumos vinculados a empresas e acompanhe os lançamentos por pessoa.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Empresas cadastradas</h2></div></div><div id="companiesList" class="list"></div></div></section>
+ <section id="companyArchivesPage" class="page hidden"><div class="page-intro"><div><span class="eyebrow">REGISTROS ENCERRADOS</span><h2>Histórico das empresas</h2><p>Períodos quitados ficam guardados aqui, separados dos novos lançamentos.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Períodos arquivados</h2><p class="sub">Abra um registro para consultar pessoas, consumos, valores e data da quitação.</p></div></div><div id="companyArchivesList" class="list"></div></div></section>
  <section id="reportsPage" class="page hidden">
   <div class="page-intro"><div><span class="eyebrow">INTELIGÊNCIA DO NEGÓCIO</span><h2>Relatórios e ferramentas</h2><p>Tenha uma visão clara do movimento, acompanhe os saldos e exporte seus dados quando precisar.</p></div><button id="exportAllBtn" class="primary">↓ Exportar dados</button></div>
   <div class="report-cards" id="reportCards"></div>
