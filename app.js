@@ -192,9 +192,11 @@ function openGlobalSearch(){
 }
 function dateFmt(v){
  if(!v)return '—';
- const raw=String(v);
- const dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
- if(dateOnly)return dateOnly[3]+'/'+dateOnly[2]+'/'+dateOnly[1];
+ const raw=String(v).trim();
+ // Datas de consumo são "date" no Postgres; preservar o dia civil informado,
+ // mesmo se a API entregar a data com horário UTC anexado.
+ const datePart=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T|\s)/);
+ if(datePart)return datePart[3]+'/'+datePart[2]+'/'+datePart[1];
  const d=new Date(v);
  return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR');
 }
