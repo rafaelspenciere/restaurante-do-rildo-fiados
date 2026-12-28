@@ -148,7 +148,7 @@ function csvDownload(filename,rows){
  const url=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportDataset(type){
- const stamp=new Date().toISOString().slice(0,10);let rows=[],name='relatorio';
+ const stamp=localDateInputValue();let rows=[],name='relatorio';
  if(type==='clients'){name='clientes';rows=[['Nome','E-mail','Telefone','Ativo','Saldo em aberto'],...clients.map(c=>[c.name,c.email,c.phone,c.active?'Sim':'Não',openBalance(c.id)])]}
  if(type==='purchases'){name='consumos';rows=[['Data','Cliente','Descrição','Valor','Recebido','Saldo'],...purchases.map(p=>[p.purchased_at||p.created_at,p.client_name,p.description||p.location,p.amount,p.paid_accumulated,Math.max(0,Number(p.amount)-Number(p.paid_accumulated||0))])]}
  if(type==='payments'){name='pagamentos';rows=[['Data','Cliente','Valor','Observações'],...payments.map(p=>[p.paid_at||p.created_at,p.client_name,p.amount,p.notes])]}
@@ -163,7 +163,7 @@ function exportAllData(){
  payments.forEach(p=>rows.push(['PAGAMENTO',p.client_name,p.paid_at||p.created_at,'',p.amount,'','','']));
  legacy.forEach(d=>rows.push(['DÍVIDA ANTIGA',d.client_name,(d.month_label||'')+'/'+d.year,'',d.original_amount,d.paid_accumulated,Math.max(0,Number(d.original_amount)-Number(d.paid_accumulated||0)),d.notes||'']));
  consumptions.forEach(x=>rows.push(['CONSUMO EMPRESA',x.company_name,x.person_name,x.period,x.amount,x.paid_accumulated,Math.max(0,Number(x.amount)-Number(x.paid_accumulated||0)),x.notes||'']));
- csvDownload('backup-financeiro-'+new Date().toISOString().slice(0,10)+'.csv',rows);
+ csvDownload('backup-financeiro-'+localDateInputValue()+'.csv',rows);
  toast('Backup financeiro preparado em um único arquivo.');
 }
 function renderReports(){
@@ -513,7 +513,7 @@ function quickConsumptionForm(){
  $('#quickConsumptionForm').onsubmit=e=>{e.preventDefault();const id=$('#quickTarget').value;if($('#quickKind').value==='company'){const c=companies.find(x=>x.id===id);if(c)companyConsumptionForm(c)}else{const c=clients.find(x=>x.id===id);if(c)purchaseForm(c)}};
 }
 function companyConsumptionForm(c){
- openModal('<p class="eyebrow">CONSUMO DA EMPRESA</p><h3>'+esc(c.name)+'</h3><p class="muted">Informe a pessoa, a data e o valor. O lançamento ficará na conta da empresa.</p><form id="companyConsumptionForm" class="form-grid"><label class="span-all">Nome da pessoa<input name="person" required placeholder="Quem realizou o consumo?"></label><label>Data<input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label class="span-all">Descrição<input name="description" required placeholder="Ex.: almoço, marmitex, bebida..."></label><label class="span-all">Observações<input name="notes" placeholder="Opcional"></label><div class="modal-actions span-all"><button type="button" class="secondary" id="cancelCompanyConsumption">Cancelar</button><button class="primary">Salvar consumo</button></div></form>',false);
+ openModal('<p class="eyebrow">CONSUMO DA EMPRESA</p><h3>'+esc(c.name)+'</h3><p class="muted">Informe a pessoa, a data e o valor. O lançamento ficará na conta da empresa.</p><form id="companyConsumptionForm" class="form-grid"><label class="span-all">Nome da pessoa<input name="person" required placeholder="Quem realizou o consumo?"></label><label>Data<input name="date" type="date" required value="'+localDateInputValue()+'"></label><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label class="span-all">Descrição<input name="description" required placeholder="Ex.: almoço, marmitex, bebida..."></label><label class="span-all">Observações<input name="notes" placeholder="Opcional"></label><div class="modal-actions span-all"><button type="button" class="secondary" id="cancelCompanyConsumption">Cancelar</button><button class="primary">Salvar consumo</button></div></form>',false);
  $('#cancelCompanyConsumption').onclick=()=>companyProfile(c.id);
  $('#companyConsumptionForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),selectedDate=String(f.get('date')||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)){toast('Informe uma data válida.');return}const r=await sb.from('company_consumptions').insert({id:'CON'+Date.now(),company_id:c.id,company_name:c.name,person_name:f.get('person').trim(),period:selectedDate,amount:Number(f.get('amount')),paid_accumulated:0,notes:[f.get('description'),f.get('notes')].filter(Boolean).join(' · ')});if(r.error){toast(r.error.message);return}await loadAll();companyProfile(c.id);toast('Consumo da empresa registrado.')};
 }
